@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { HERO_IMAGES } from "../lib/heroImages";
+import { BSCLogoMark, TypedText, useHeaderIntro } from "../components/BSCLogo";
 import { supabase } from "../lib/supabase";
 import {
   Menu,
@@ -74,81 +75,6 @@ function useTheme() {
     setTheme((prev) => (prev === "dark" ? "light" : "dark"));
 
   return { theme, toggle };
-}
-
-// ============================================================
-// LOGO SVG — variante ORBITAL (header / footer)
-// Arcs giram lentamente; letras B, S, C ficam fixas.
-// ============================================================
-
-function BSCLogoOrbit({
-  animated = false,
-  className = "",
-}: {
-  animated?: boolean;
-  className?: string;
-}) {
-  return (
-    <svg
-      viewBox="0 0 200 200"
-      className={className}
-      aria-hidden="true"
-      role="img"
-      style={{ overflow: "visible" }}
-    >
-      {/* Grupo das arcs que roda em conjunto */}
-      <g
-        style={
-          animated
-            ? {
-                transformOrigin: "100px 100px",
-                animation: "spinSlow 22s linear infinite",
-              }
-            : undefined
-        }
-      >
-        {/* Arco externo laranja */}
-        <path
-          d="M 40 30 A 90 90 0 0 0 40 170"
-          fill="none"
-          stroke="#ea580c"
-          strokeWidth="16"
-          strokeLinecap="butt"
-        />
-
-        {/* Arco interno azul */}
-        <path
-          d="M 65 45 A 75 75 0 0 1 145 55"
-          fill="none"
-          stroke="#22b8e6"
-          strokeWidth="18"
-          strokeLinecap="butt"
-        />
-      </g>
-
-      {/* Letras fixas (fora do grupo que roda) */}
-
-      {/* Letra B */}
-      <path
-        d="M 70 75 L 100 75 Q 116 75 116 91 Q 116 101 106 104 Q 118 107 118 120 Q 118 136 100 136 L 70 136 Z
-           M 85 88 L 85 100 L 98 100 Q 103 100 103 94 Q 103 88 98 88 Z
-           M 85 111 L 85 123 L 100 123 Q 105 123 105 117 Q 105 111 100 111 Z"
-        fill="#ea580c"
-      />
-
-      {/* Letra S */}
-      <path
-        d="M 132 82 Q 150 82 155 96 L 142 101 Q 139 92 130 92 Q 124 92 124 98 Q 124 104 134 107 Q 156 112 156 130 Q 156 146 138 146 Q 120 146 117 132 L 130 127 Q 133 135 141 135 Q 147 135 147 129 Q 147 123 137 120 Q 115 115 115 98 Q 115 82 132 82 Z"
-        fill="#22b8e6"
-      />
-
-      {/* Letra C */}
-      <path
-        d="M 150 158 Q 168 158 172 144 L 162 141 Q 160 148 152 148 Q 144 148 144 138 Q 144 128 152 128 Q 160 128 162 135 L 172 132 Q 168 118 150 118 Q 134 118 134 138 Q 134 158 150 158 Z"
-        fill="currentColor"
-      />
-    </svg>
-  );
 }
 
 // ============================================================
@@ -342,6 +268,7 @@ const FAQS = [
 
 export default function LandingPageBSC() {
   const { theme, toggle } = useTheme();
+  const headerIn = useHeaderIntro();
 
   const [form, setForm] = useState<FormData>({
     name: "",
@@ -647,10 +574,38 @@ export default function LandingPageBSC() {
           50% { transform: translateY(-6px); }
         }
 
-        /* ============ LOGO — ORBITAL (header / footer) ============ */
-        @keyframes spinSlow {
-          to { transform: rotate(360deg); }
+        /* ============ HEADER — entrada ============ */
+        .bsc-header {
+          transform: translateY(-100%);
+          opacity: 0;
+          transition: transform 700ms cubic-bezier(.2,.8,.2,1), opacity 500ms ease;
         }
+        .bsc-header.is-in {
+          transform: none;
+          opacity: 1;
+        }
+        .bsc-header .bsc-nav-item { opacity: 0; }
+        .bsc-header.is-in .bsc-nav-item {
+          animation: bscNavIn 520ms cubic-bezier(.2,.8,.2,1) both;
+          animation-delay: var(--d, 0ms);
+        }
+        @keyframes bscNavIn {
+          from { opacity: 0; transform: translateY(-8px); }
+          to   { opacity: 1; transform: none; }
+        }
+
+        /* Botão principal: brilho que atravessa no hover */
+        .bsc-cta { position: relative; overflow: hidden; isolation: isolate; }
+        .bsc-cta::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+          z-index: -1;
+          background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.35) 50%, transparent 70%);
+          transform: translateX(-120%);
+          transition: transform 700ms cubic-bezier(.2,.8,.2,1);
+        }
+        .bsc-cta:hover::after { transform: translateX(120%); }
 
         .hero-floating { animation: float 5s ease-in-out infinite; }
         .text-balance { text-wrap: balance; }
@@ -662,9 +617,9 @@ export default function LandingPageBSC() {
             scroll-behavior: auto !important;
             transition-duration: 0.01ms !important;
           }
-          [style*="spinSlow"],
-          [style*="arcTrace"] {
-            animation: none !important;
+          .bsc-header, .bsc-header .bsc-nav-item {
+            transform: none !important;
+            opacity: 1 !important;
           }
         }
       `}</style>
@@ -672,10 +627,10 @@ export default function LandingPageBSC() {
       <div className="min-h-screen bg-app text-app font-sans text-sm selection:bg-orange-500 selection:text-black">
 
         {/* ====================================================
-            HEADER — logo variante ORBIT
+            HEADER — logótipo oficial animado
         ==================================================== */}
 
-        <header className="fixed top-0 w-full z-50 bg-app/75 backdrop-blur-2xl border-b border-app">
+        <header className={`bsc-header ${headerIn ? "is-in" : ""} fixed top-0 w-full z-50 bg-app/75 backdrop-blur-2xl border-b border-app`}>
           <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
 
             <div
@@ -683,35 +638,52 @@ export default function LandingPageBSC() {
               onClick={() => scrollToSection("top")}
             >
               <div className="relative w-10 h-10 transition-transform duration-500 group-hover:scale-105">
-                <BSCLogoOrbit animated className="w-full h-full text-app" />
+                <BSCLogoMark
+                  intro
+                  play={headerIn}
+                  scrollLinked
+                  title="BSC — Business Services & Consulting"
+                  className="w-full h-full text-app"
+                />
               </div>
 
               <div className="hidden sm:flex flex-col leading-none">
-                <span className="font-coolvetica text-xl tracking-tight text-app">
-                  BSC
-                </span>
-                <span className="text-[8px] uppercase tracking-[0.18em] text-subtle mt-0.5">
-                  Business Services
-                </span>
+                <TypedText
+                  text="BSC"
+                  play={headerIn}
+                  delay={650}
+                  step={70}
+                  className="font-coolvetica text-xl tracking-tight text-app"
+                />
+                <TypedText
+                  text="Business Services"
+                  play={headerIn}
+                  delay={820}
+                  step={22}
+                  className="text-[8px] uppercase tracking-[0.18em] text-subtle mt-0.5"
+                />
               </div>
             </div>
 
             <nav className="hidden md:flex items-center gap-7 font-bold text-[11px] uppercase tracking-widest text-muted">
 
-              {NAV_SECTIONS.map((section) => (
+              {NAV_SECTIONS.map((section, index) => (
                 <button
                   key={section.id}
                   onClick={() => scrollToSection(section.id)}
-                  className={`relative transition-colors ${
+                  style={{ "--d": `${900 + index * 70}ms` } as React.CSSProperties}
+                  className={`bsc-nav-item relative transition-colors ${
                     activeSection === section.id
                       ? "text-orange-500"
                       : "hover:text-orange-500"
                   }`}
                 >
                   {section.label}
-                  {activeSection === section.id && (
-                    <span className="absolute -bottom-2 left-0 right-0 h-px bg-orange-500" />
-                  )}
+                  <span
+                    className={`absolute -bottom-2 left-0 right-0 h-px bg-orange-500 origin-left transition-transform duration-300 ease-out ${
+                      activeSection === section.id ? "scale-x-100" : "scale-x-0"
+                    }`}
+                  />
                 </button>
               ))}
 
@@ -722,14 +694,16 @@ export default function LandingPageBSC() {
                     ? "Activar modo claro"
                     : "Activar modo escuro"
                 }
-                className="p-2 rounded-xl border border-app bg-surface/60 hover:text-orange-500 hover:border-orange-500/40 transition-all"
+                style={{ "--d": "1250ms" } as React.CSSProperties}
+                className="bsc-nav-item p-2 rounded-xl border border-app bg-surface/60 hover:text-orange-500 hover:border-orange-500/40 transition-all"
               >
                 {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
               </button>
 
               <button
                 onClick={() => scrollToSection("contact-anchor")}
-                className="group bg-orange-600 text-white px-5 py-2.5 rounded-xl hover:bg-orange-500 transition-all normal-case tracking-normal flex items-center gap-2 shadow-lg shadow-orange-950/20"
+                style={{ "--d": "1320ms" } as React.CSSProperties}
+                className="bsc-nav-item bsc-cta group bg-orange-600 text-white px-5 py-2.5 rounded-xl hover:bg-orange-500 transition-all normal-case tracking-normal flex items-center gap-2 shadow-lg shadow-orange-950/20"
               >
                 Fale Conosco
                 <ArrowRight
@@ -739,7 +713,10 @@ export default function LandingPageBSC() {
               </button>
             </nav>
 
-            <div className="flex items-center gap-2 md:hidden">
+            <div
+              className="bsc-nav-item flex items-center gap-2 md:hidden"
+              style={{ "--d": "900ms" } as React.CSSProperties}
+            >
               <button
                 onClick={toggle}
                 aria-label={
@@ -1690,16 +1667,16 @@ export default function LandingPageBSC() {
         </main>
 
         {/* ====================================================
-            FOOTER — logo variante ORBIT
+            FOOTER — logótipo oficial
         ==================================================== */}
 
         <footer className="bg-surface pt-16 pb-8 border-t border-app">
           <div className="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
 
             <div className="space-y-4">
-              <div className="flex items-center gap-2">
+              <div className="group flex items-center gap-2 w-fit">
                 <div className="w-8 h-8">
-                  <BSCLogoOrbit animated className="w-full h-full text-app" />
+                  <BSCLogoMark className="w-full h-full text-app" />
                 </div>
                 <span className="font-coolvetica text-lg tracking-tight text-app">
                   BSC

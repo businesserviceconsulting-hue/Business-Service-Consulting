@@ -10,6 +10,7 @@ import { AuthProvider } from "./contexts/AuthContext";
 import ErrorBoundary from "./components/ErrorBoundary";
 import AppSplash, { type SplashTask } from "./components/AppSplash";
 import { HERO_IMAGES } from "./lib/heroImages";
+import { SPLASH_EXIT_EVENT } from "./components/BSCLogo";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 /* =========================================================
@@ -146,6 +147,11 @@ function BootGate({ children }: { children: React.ReactNode }) {
 
   const [tasks] = useState(() => buildBootTasks(window.location.pathname));
 
+  // Avisa o cabeçalho para começar a sua animação enquanto o site aparece
+  const announceExit = useCallback(() => {
+    window.dispatchEvent(new Event(SPLASH_EXIT_EVENT));
+  }, []);
+
   const finish = useCallback(() => {
     try {
       sessionStorage.setItem("bsc-booted", "1");
@@ -158,7 +164,14 @@ function BootGate({ children }: { children: React.ReactNode }) {
   return (
     <>
       {children}
-      {!booted && <AppSplash variant="boot" tasks={tasks} onFinish={finish} />}
+      {!booted && (
+        <AppSplash
+          variant="boot"
+          tasks={tasks}
+          onFinish={finish}
+          onExitStart={announceExit}
+        />
+      )}
     </>
   );
 }
