@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import {
   BrowserRouter,
   Route,
@@ -8,7 +8,8 @@ import {
 
 import { AuthProvider } from "./contexts/AuthContext";
 import ErrorBoundary from "./components/ErrorBoundary";
-import AppSplash from "./components/AppSplash";
+import AppSplash, { type SplashTask } from "./components/AppSplash";
+import { HERO_IMAGES } from "./lib/heroImages";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 /* =========================================================
@@ -79,22 +80,87 @@ function AppRoutes() {
 
 /* =========================================================
    BOOT SPLASH
+   Mostrado uma vez por sessão. A aplicação carrega por baixo
+   ao mesmo tempo; o progresso reflecte trabalho real.
 ========================================================= */
+
+function preloadImage(src: string) {
+  return new Promise<void>((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve();
+    img.onerror = () => resolve();
+    img.src = src;
+  });
+}
+
+function windowLoaded() {
+  if (document.readyState === "complete") return Promise.resolve();
+  return new Promise<void>((resolve) =>
+    window.addEventListener("load", () => resolve(), { once: true })
+  );
+}
+
+function buildBootTasks(pathname: string): SplashTask[] {
+  const isAdmin = pathname.startsWith("/admin");
+
+  return [
+    {
+      label: "A carregar a aplicação",
+      weight: 3,
+      run: () =>
+        isAdmin
+          ? import("./components/AdminLogin")
+          : import("./pages/landing_page_bsc_react"),
+    },
+    ...(isAdmin
+      ? []
+      : [
+          {
+            label: "A preparar imagens",
+            weight: 2,
+            run: () => preloadImage(HERO_IMAGES[0]),
+          },
+        ]),
+    {
+      label: "A carregar tipografia",
+      weight: 1,
+      run: () => (document.fonts ? document.fonts.ready : Promise.resolve()),
+    },
+    {
+      label: "A finalizar",
+      weight: 1,
+      run: windowLoaded,
+    },
+  ];
+}
 
 function BootGate({ children }: { children: React.ReactNode }) {
   const [booted, setBooted] = useState(() => {
     if (typeof window === "undefined") return true;
-    return sessionStorage.getItem("bsc-booted") === "1";
+    try {
+      return sessionStorage.getItem("bsc-booted") === "1";
+    } catch {
+      return false;
+    }
   });
 
-  useEffect(() => {
-    if (booted) return;
-    sessionStorage.setItem("bsc-booted", "1");
-  }, [booted]);
+  const [tasks] = useState(() => buildBootTasks(window.location.pathname));
 
-  if (booted) return <>{children}</>;
+  const finish = useCallback(() => {
+    try {
+      sessionStorage.setItem("bsc-booted", "1");
+    } catch {
+      /* modo privado: ignora */
+    }
+    setBooted(true);
+  }, []);
 
-  return <AppSplash autoHide duration={1400} onFinish={() => setBooted(true)} />;
+  return (
+    <>
+      {children}
+      {!booted && <AppSplash variant="boot" tasks={tasks} onFinish={finish} />}
+    </>
+  );
 }
 
 /* =========================================================
