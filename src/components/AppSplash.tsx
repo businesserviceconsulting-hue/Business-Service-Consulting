@@ -26,6 +26,8 @@ interface AppSplashProps {
   tasks?: SplashTask[];
   /** Chamado quando a animação de saída termina (modo boot) */
   onFinish?: () => void;
+  /** Chamado quando a saída começa (o site começa a aparecer) */
+  onExitStart?: () => void;
   /** Tempo mínimo visível (ms). Por defeito, a duração da animação do logo. */
   minDuration?: number;
   /** Tempo máximo: nunca prende o visitante mais do que isto (ms) */
@@ -349,6 +351,7 @@ function useDotField(
 function BootSplash({
   tasks = [],
   onFinish,
+  onExitStart,
   minDuration = T.end + 150,
   maxDuration = 7000,
 }: Omit<AppSplashProps, "variant" | "label">) {
@@ -419,6 +422,7 @@ function BootSplash({
     if (finishedRef.current) return;
     finishedRef.current = true;
     setPhase("exiting");
+    onExitStart?.();
 
     const root = rootRef.current;
     if (!root || reduced) {
@@ -445,7 +449,7 @@ function BootSplash({
       else onFinish?.();
     };
     requestAnimationFrame(step);
-  }, [onFinish, reduced]);
+  }, [onFinish, onExitStart, reduced]);
 
   /* ---------- Ciclo: linha temporal + progresso real ---------- */
   useEffect(() => {
