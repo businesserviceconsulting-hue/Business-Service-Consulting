@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { LETTER_CENTRES, LOGO_COLORS, LOGO_PATHS, LOGO_VIEWBOX, RINGS } from "./bscLogoPaths";
 
 /* =========================================================
    TIPOS
@@ -35,27 +36,27 @@ interface AppSplashProps {
    CONSTANTES
 ========================================================= */
 
-const ORANGE = "#ea580c";
-const BLUE = "#22b8e6";
+const ORANGE = "#f08225";
+const BLUE = "#1eb1e5";
 const TASK_TIMEOUT = 4000;
 const EXIT_MS = 950;
 const SKIP_AFTER_MS = 300;
 
 /*
   Linha temporal da animação do logo (ms), inspirada no exemplo de referência:
-  blocos → pilares → transformação nos arcos → letras → o símbolo encolhe e
+  blocos → pilares → os anéis desenham-se → letras → o símbolo encolhe e
   desliza → nome escrito letra a letra → etiqueta.
 */
 const T = {
   blocksIn: [0, 280],
   grow: [240, 640],
-  morph: [620, 1060],
-  letters: [880, 1320],
-  shrink: [1250, 1620],
-  slide: [1520, 2000],
-  type: 1640,
-  tag: 2250,
-  end: 2650,
+  morph: [620, 1250],
+  letters: [900, 1450],
+  shrink: [1400, 1770],
+  slide: [1670, 2150],
+  type: 1790,
+  tag: 2400,
+  end: 2800,
 } as const;
 
 const WORD = "Business Services";
@@ -92,137 +93,70 @@ function prefersReducedMotion() {
 }
 
 /* =========================================================
-   GEOMETRIA — formas com a mesma estrutura (6 curvas cúbicas)
-   para poderem transformar-se umas nas outras sem "saltos".
+   LOGÓTIPO OFICIAL — peças animadas
 ========================================================= */
 
-type Pt = [number, number];
-interface Shape {
-  start: Pt;
-  /** Cada segmento: [c1x, c1y, c2x, c2y, x, y] */
-  segs: number[][];
+const C = LOGO_COLORS;
+const P = LOGO_PATHS;
+
+/* Pilares iniciais (no sistema de coordenadas do logótipo, 1407×1370) */
+const PILLAR_O = { x: 450, y: 210, w: 200, h: 900 };
+const PILLAR_B = { x: 710, y: 210, w: 200, h: 900 };
+const BLOCK = 90;
+
+/* Caixas das letras: o pilar laranja torna-se o B e o azul torna-se o S */
+const BOX_B = { x: 221, y: 415, w: 286, h: 430 };
+const BOX_S = { x: 404, y: 538, w: 271, h: 377 };
+
+function lerpBox(a: typeof BOX_B, b: typeof BOX_B, k: number) {
+  return { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), w: lerp(a.w, b.w, k), h: lerp(a.h, b.h, k) };
 }
 
-const line = (p: Pt, q: Pt): number[] => [
-  p[0] + (q[0] - p[0]) / 3,
-  p[1] + (q[1] - p[1]) / 3,
-  p[0] + (2 * (q[0] - p[0])) / 3,
-  p[1] + (2 * (q[1] - p[1])) / 3,
-  q[0],
-  q[1],
-];
-
-/* Contornos exactos dos arcos do logo (calculados a partir dos arcos SVG
-   originais: raio 90 / traço 16 e raio 75 / traço 18). */
-const ARC_ORANGE: Shape = {
-  start: [34.97, 23.78],
-  segs: [
-    [11.95, 42.38, -1.43, 70.4, -1.43, 100.0],
-    [-1.43, 129.6, 11.95, 157.62, 34.97, 176.22],
-    [38.32, 172.07, 41.68, 167.93, 45.03, 163.78],
-    [25.76, 148.21, 14.57, 124.77, 14.57, 100.0],
-    [14.57, 75.23, 25.76, 51.79, 45.03, 36.22],
-    [41.68, 32.07, 38.32, 27.93, 34.97, 23.78],
-  ],
-};
-
-const ARC_BLUE: Shape = {
-  start: [61.14, 36.87],
-  segs: [
-    [75.59, 30.01, 91.7, 27.42, 107.57, 29.41],
-    [123.45, 31.39, 138.42, 37.86, 150.74, 48.07],
-    [146.91, 52.69, 143.09, 57.31, 139.26, 61.93],
-    [129.58, 53.91, 117.81, 48.83, 105.34, 47.27],
-    [92.87, 45.71, 80.21, 47.74, 68.86, 53.13],
-    [66.29, 47.71, 63.71, 42.29, 61.14, 36.87],
-  ],
-};
-
-/* Pilar laranja: lado esquerdo ↔ face exterior do arco */
-function rectOrange(x: number, y: number, w: number, h: number): Shape {
-  const TL: Pt = [x, y];
-  const ML: Pt = [x, y + h / 2];
-  const BL: Pt = [x, y + h];
-  const BR: Pt = [x + w, y + h];
-  const MR: Pt = [x + w, y + h / 2];
-  const TR: Pt = [x + w, y];
+/* Arco usado como máscara para "desenhar" cada anel ao longo do seu círculo */
+function ringMaskPath(ring: (typeof RINGS)[keyof typeof RINGS]) {
+  const r = (ring.rmin + ring.rmax) / 2;
+  const rad = (deg: number) => (deg * Math.PI) / 180;
+  const a0 = rad(ring.from);
+  const a1 = rad(ring.from + ring.sweep);
+  const x0 = ring.cx + r * Math.cos(a0);
+  const y0 = ring.cy + r * Math.sin(a0);
+  const x1 = ring.cx + r * Math.cos(a1);
+  const y1 = ring.cy + r * Math.sin(a1);
+  const large = Math.abs(ring.sweep) > 180 ? 1 : 0;
+  const sweepFlag = ring.sweep > 0 ? 1 : 0;
   return {
-    start: TL,
-    segs: [line(TL, ML), line(ML, BL), line(BL, BR), line(BR, MR), line(MR, TR), line(TR, TL)],
+    d: `M${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 ${large} ${sweepFlag} ${x1.toFixed(1)} ${y1.toFixed(1)}`,
+    width: ring.rmax - ring.rmin + 90,
   };
 }
 
-/* Pilar azul: esquerda + topo ↔ face exterior do arco */
-function rectBlue(x: number, y: number, w: number, h: number): Shape {
-  const BL: Pt = [x, y + h];
-  const TL: Pt = [x, y];
-  const TR: Pt = [x + w, y];
-  const R1: Pt = [x + w, y + h * 0.35];
-  const R2: Pt = [x + w, y + h * 0.68];
-  const BR: Pt = [x + w, y + h];
-  return {
-    start: BL,
-    segs: [line(BL, TL), line(TL, TR), line(TR, R1), line(R1, R2), line(R2, BR), line(BR, BL)],
-  };
-}
-
-function lerpShape(a: Shape, b: Shape, k: number): Shape {
-  return {
-    start: [lerp(a.start[0], b.start[0], k), lerp(a.start[1], b.start[1], k)],
-    segs: a.segs.map((s, i) => s.map((v, j) => lerp(v, b.segs[i][j], k))),
-  };
-}
-
-function toD(s: Shape) {
-  const f = (n: number) => n.toFixed(2);
-  return (
-    `M${f(s.start[0])} ${f(s.start[1])}` +
-    s.segs.map((c) => `C${c.map(f).join(" ")}`).join("") +
-    "Z"
-  );
-}
-
-/* Bloco (quadrado pequeno) → pilar, centrado no próprio bloco */
-function blockRect(
-  cx: number,
-  cy: number,
-  size: number,
-  pillar: { x: number; y: number; w: number; h: number },
-  growK: number
-) {
-  const bx = cx - size / 2;
-  const by = cy - size / 2;
-  return {
-    x: lerp(bx, pillar.x, growK),
-    y: lerp(by, pillar.y, growK),
-    w: lerp(size, pillar.w, growK),
-    h: lerp(size, pillar.h, growK),
-  };
-}
-
-const PILLAR_O = { x: 58, y: 34, w: 34, h: 132 };
-const PILLAR_B = { x: 108, y: 34, w: 34, h: 132 };
-
-/* Letras do logo (inalteradas) */
-const LETTER_B =
-  "M 70 75 L 100 75 Q 116 75 116 91 Q 116 101 106 104 Q 118 107 118 120 Q 118 136 100 136 L 70 136 Z M 85 88 L 85 100 L 98 100 Q 103 100 103 94 Q 103 88 98 88 Z M 85 111 L 85 123 L 100 123 Q 105 123 105 117 Q 105 111 100 111 Z";
-const LETTER_S =
-  "M 132 82 Q 150 82 155 96 L 142 101 Q 139 92 130 92 Q 124 92 124 98 Q 124 104 134 107 Q 156 112 156 130 Q 156 146 138 146 Q 120 146 117 132 L 130 127 Q 133 135 141 135 Q 147 135 147 129 Q 147 123 137 120 Q 115 115 115 98 Q 115 82 132 82 Z";
-const LETTER_C =
-  "M 150 158 Q 168 158 172 144 L 162 141 Q 160 148 152 148 Q 144 148 144 138 Q 144 128 152 128 Q 160 128 162 135 L 172 132 Q 168 118 150 118 Q 134 118 134 138 Q 134 158 150 158 Z";
+const MASK_A = ringMaskPath(RINGS.A);
+const MASK_B = ringMaskPath(RINGS.B);
+const MASK_C = ringMaskPath(RINGS.C);
 
 const LETTERS = [
-  { d: LETTER_B, fill: ORANGE, cx: 94, cy: 105, delay: 0 },
-  { d: LETTER_S, fill: BLUE, cx: 135, cy: 114, delay: 90 },
-  { d: LETTER_C, fill: "#ffffff", cx: 153, cy: 138, delay: 180 },
+  { key: "B", d: P.B, fill: C.letterB, c: LETTER_CENTRES.B, delay: 0, from: 0.92 },
+  { key: "S", d: P.S, fill: C.letterS, c: LETTER_CENTRES.S, delay: 60, from: 0.92 },
+  { key: "C", d: P.C, fill: C.white, c: LETTER_CENTRES.C, delay: 260, from: 0.3 },
 ];
+
+function blockToPillar(cx: number, cy: number, size: number, pillar: typeof PILLAR_O, k: number) {
+  return {
+    x: lerp(cx - size / 2, pillar.x, k),
+    y: lerp(cy - size / 2, pillar.y, k),
+    w: lerp(size, pillar.w, k),
+    h: lerp(size, pillar.h, k),
+  };
+}
 
 /* =========================================================
    LOGO ANIMADO (função do tempo t, em ms)
 ========================================================= */
 
 function AnimatedMark({ t }: { t: number }) {
-  // 1. Blocos aparecem (o azul ligeiramente depois e mais acima)
+  const uid = useId().replace(/:/g, "");
+
+  // 1. Dois blocos aparecem (o azul ligeiramente depois e mais acima)
   const inO = easeOutBack(span(t, [T.blocksIn[0], T.blocksIn[1] - 60]));
   const inB = easeOutBack(span(t, [T.blocksIn[0] + 80, T.blocksIn[1]]));
 
@@ -230,30 +164,82 @@ function AnimatedMark({ t }: { t: number }) {
   const growO = easeOutCubic(span(t, [T.grow[0] + 60, T.grow[1]]));
   const growB = easeOutCubic(span(t, [T.grow[0], T.grow[1] - 60]));
 
-  // 3. Pilares transformam-se nos arcos
-  const morph = easeInOutCubic(span(t, T.morph));
+  // 3. Os pilares encolhem até às letras B e S enquanto os anéis se desenham
+  const toLetter = easeInOutCubic(span(t, [T.morph[0], T.morph[0] + 420]));
+  const pillarFade = span(t, [T.letters[0] + 40, T.letters[0] + 260]);
+  const ringA = easeInOutCubic(span(t, [T.morph[0], T.morph[1] - 80]));
+  const ringB = easeInOutCubic(span(t, [T.morph[0] + 80, T.morph[1]]));
+  const ringC = easeInOutCubic(span(t, [T.morph[0] + 180, T.morph[1] + 120]));
 
-  const rO = blockRect(75, 118, 16 * inO, PILLAR_O, growO);
-  const rB = blockRect(125, 74, 16 * inB, PILLAR_B, growB);
-
-  const shapeO = lerpShape(rectOrange(rO.x, rO.y, rO.w, rO.h), ARC_ORANGE, morph);
-  const shapeB = lerpShape(rectBlue(rB.x, rB.y, rB.w, rB.h), ARC_BLUE, morph);
+  const rO = lerpBox(blockToPillar(550, 780, BLOCK * inO, PILLAR_O, growO), BOX_B, toLetter);
+  const rB = lerpBox(blockToPillar(810, 520, BLOCK * inB, PILLAR_B, growB), BOX_S, toLetter);
 
   return (
-    <svg viewBox="-4 0 208 200" className="bsc-mark" aria-hidden="true" style={{ overflow: "visible" }}>
-      <path d={toD(shapeO)} fill={ORANGE} opacity={inO > 0 ? 1 : 0} />
-      <path d={toD(shapeB)} fill={BLUE} opacity={inB > 0 ? 1 : 0} />
+    <svg viewBox={LOGO_VIEWBOX} className="bsc-mark" aria-hidden="true" style={{ overflow: "visible" }}>
+      <defs>
+        {[
+          ["a", MASK_A, ringA],
+          ["b", MASK_B, ringB],
+          ["c", MASK_C, ringC],
+        ].map(([id, m, k]) => {
+          const mask = m as typeof MASK_A;
+          return (
+            <mask
+              key={id as string}
+              id={`${uid}-${id}`}
+              maskUnits="userSpaceOnUse"
+              x={-200}
+              y={-200}
+              width={1807}
+              height={1770}
+            >
+              <path
+                d={mask.d}
+                fill="none"
+                stroke="#fff"
+                strokeWidth={mask.width}
+                pathLength={1}
+                strokeDasharray="1 1"
+                strokeDashoffset={1 - (k as number)}
+              />
+            </mask>
+          );
+        })}
+      </defs>
+
+      {/* Pilares → caixas das letras B e S */}
+      {pillarFade < 1 && (
+        <>
+          <rect x={rO.x} y={rO.y} width={rO.w} height={rO.h} rx={toLetter * 40} fill={C.letterB} opacity={inO > 0 ? 1 - pillarFade : 0} />
+          <rect x={rB.x} y={rB.y} width={rB.w} height={rB.h} rx={toLetter * 60} fill={C.letterS} opacity={inB > 0 ? 1 - pillarFade : 0} />
+        </>
+      )}
+
+      {/* Anéis do logótipo, desenhados ao longo do próprio círculo */}
+      <g mask={`url(#${uid}-c)`}>
+        <path d={P.whiteOuter} fill={C.white} />
+      </g>
+      <g mask={`url(#${uid}-a)`}>
+        <path d={P.arcOrange} fill={C.arcOrange} />
+        <path d={P.whiteBottom} fill={C.white} />
+      </g>
+      <g mask={`url(#${uid}-b)`}>
+        <path d={P.arcBlue} fill={C.arcBlue} />
+        <path d={P.whiteRight} fill={C.white} />
+      </g>
+
+      {/* Letras B, S e C */}
       {LETTERS.map((l) => {
-        const k = span(t, [T.letters[0] + l.delay, T.letters[0] + l.delay + 320]);
-        const s = lerp(0.35, 1, easeOutBack(k));
+        const k = span(t, [T.letters[0] + l.delay, T.letters[0] + l.delay + 340]);
+        const sc = lerp(l.from, 1, easeOutBack(k));
+        const [cx, cy] = l.c;
         return (
           <path
-            key={l.fill}
+            key={l.key}
             d={l.d}
             fill={l.fill}
-            fillRule="evenodd"
             opacity={clamp(k * 1.8)}
-            transform={`translate(${l.cx} ${l.cy}) scale(${s}) translate(${-l.cx} ${-l.cy})`}
+            transform={`translate(${cx} ${cy}) scale(${sc}) translate(${-cx} ${-cy})`}
           />
         );
       })}
@@ -261,15 +247,18 @@ function AnimatedMark({ t }: { t: number }) {
   );
 }
 
-/* Logo estático (modo compact) */
+/* Logótipo estático (modo compact) */
 function BSCLogo({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox="-4 0 208 200" className={className} aria-hidden="true" style={{ overflow: "visible" }}>
-      <path d={toD(ARC_ORANGE)} fill={ORANGE} />
-      <path d={toD(ARC_BLUE)} fill={BLUE} />
-      {LETTERS.map((l) => (
-        <path key={l.fill} d={l.d} fill={l.fill} fillRule="evenodd" />
-      ))}
+    <svg viewBox={LOGO_VIEWBOX} className={className} aria-hidden="true">
+      <path d={P.whiteOuter} fill={C.white} />
+      <path d={P.arcOrange} fill={C.arcOrange} />
+      <path d={P.whiteBottom} fill={C.white} />
+      <path d={P.arcBlue} fill={C.arcBlue} />
+      <path d={P.whiteRight} fill={C.white} />
+      <path d={P.B} fill={C.letterB} />
+      <path d={P.S} fill={C.letterS} />
+      <path d={P.C} fill={C.white} />
     </svg>
   );
 }
@@ -689,8 +678,8 @@ const SPLASH_CSS = `
   }
   .bsc-lockup-mark {
     flex: none;
-    width: clamp(60px, 15vw, 104px);
-    aspect-ratio: 1;
+    width: clamp(62px, 16vw, 112px);
+    aspect-ratio: 1407 / 1370;
     transform-origin: 50% 50%;
     will-change: transform;
   }
@@ -741,6 +730,13 @@ const SPLASH_CSS = `
     transition: opacity 450ms ease, transform 450ms cubic-bezier(.2,.8,.2,1);
   }
   .bsc-lockup-tag b { color: ${ORANGE}; font-weight: 700; }
+  @media (max-width: 560px) {
+    .bsc-lockup-word {
+      flex-direction: column;
+      align-items: flex-start;
+      max-width: none;
+    }
+  }
   .bsc-lockup-tag.is-on { opacity: 1; transform: none; }
 
   /* Progresso real — discreto, por baixo */
@@ -813,8 +809,8 @@ const SPLASH_CSS = `
     animation: bscFade 250ms ease-out both;
   }
   .bsc-compact-logo {
-    width: 84px;
-    height: 84px;
+    width: 88px;
+    height: auto;
     animation: bscBreathe 2s ease-in-out infinite;
   }
   .bsc-compact-label {
