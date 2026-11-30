@@ -619,11 +619,14 @@ export default function LandingPageBSC() {
         throw new Error("Configuração do Supabase ausente.");
       }
 
+      // Só as colunas que o público pode preencher (ver migração v2).
       const { error } = await supabase.from("leads").insert({
-        ...form,
+        full_name: form.name.trim(),
+        phone: form.phone.trim(),
+        email: form.email.trim() || null,
+        need: form.service,
+        message: form.message.trim() || null,
         source: "landing_bsc",
-        status: "new",
-        created_at: new Date().toISOString(),
       });
 
       if (error) throw error;

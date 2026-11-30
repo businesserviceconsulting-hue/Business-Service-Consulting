@@ -320,9 +320,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         email: email.trim(),
         password,
         options: {
+          // O role é definido pela base de dados (promoter inactivo) e só um
+          // admin o pode alterar. Não enviar role a partir do cliente.
           data: {
             full_name: metadata?.full_name ?? null,
-            role: metadata?.role ?? "promoter",
           },
         },
       });
