@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { HERO_IMAGES } from "../lib/heroImages";
 import { supabase } from "../lib/supabase";
 import {
   Menu,
@@ -151,108 +152,6 @@ function BSCLogoOrbit({
 }
 
 // ============================================================
-// LOGO SVG — variante TRACE (splash)
-// Arcs desenham-se progressivamente; letras respiram.
-// ============================================================
-
-function BSCLogoTrace({
-  animated = false,
-  className = "",
-}: {
-  animated?: boolean;
-  className?: string;
-}) {
-  return (
-    <svg
-      viewBox="0 0 200 200"
-      className={className}
-      aria-hidden="true"
-      role="img"
-      style={{ overflow: "visible" }}
-    >
-      {/* Arco externo laranja — desenha-se */}
-      <path
-        d="M 40 30 A 90 90 0 0 0 40 170"
-        fill="none"
-        stroke="#ea580c"
-        strokeWidth="16"
-        strokeLinecap="butt"
-        style={
-          animated
-            ? {
-                strokeDasharray: "240",
-                animation: "arcTraceOrange 2.4s ease-in-out infinite",
-              }
-            : undefined
-        }
-      />
-
-      {/* Arco interno azul — desenha-se com delay */}
-      <path
-        d="M 65 45 A 75 75 0 0 1 145 55"
-        fill="none"
-        stroke="#22b8e6"
-        strokeWidth="18"
-        strokeLinecap="butt"
-        style={
-          animated
-            ? {
-                strokeDasharray: "160",
-                animation: "arcTraceBlue 2.4s ease-in-out infinite",
-                animationDelay: "0.35s",
-              }
-            : undefined
-        }
-      />
-
-      {/* Letra B */}
-      <path
-        d="M 70 75 L 100 75 Q 116 75 116 91 Q 116 101 106 104 Q 118 107 118 120 Q 118 136 100 136 L 70 136 Z
-           M 85 88 L 85 100 L 98 100 Q 103 100 103 94 Q 103 88 98 88 Z
-           M 85 111 L 85 123 L 100 123 Q 105 123 105 117 Q 105 111 100 111 Z"
-        fill="#ea580c"
-        style={
-          animated
-            ? {
-                animation: "logoBreathe 2.4s ease-in-out infinite",
-                transformOrigin: "94px 105px",
-              }
-            : undefined
-        }
-      />
-
-      {/* Letra S */}
-      <path
-        d="M 132 82 Q 150 82 155 96 L 142 101 Q 139 92 130 92 Q 124 92 124 98 Q 124 104 134 107 Q 156 112 156 130 Q 156 146 138 146 Q 120 146 117 132 L 130 127 Q 133 135 141 135 Q 147 135 147 129 Q 147 123 137 120 Q 115 115 115 98 Q 115 82 132 82 Z"
-        fill="#22b8e6"
-        style={
-          animated
-            ? {
-                animation: "logoSBreathe 2.4s ease-in-out infinite",
-                transformOrigin: "135px 114px",
-              }
-            : undefined
-        }
-      />
-
-      {/* Letra C */}
-      <path
-        d="M 150 158 Q 168 158 172 144 L 162 141 Q 160 148 152 148 Q 144 148 144 138 Q 144 128 152 128 Q 160 128 162 135 L 172 132 Q 168 118 150 118 Q 134 118 134 138 Q 134 158 150 158 Z"
-        fill="currentColor"
-        style={
-          animated
-            ? {
-                animation: "logoCBreathe 2.4s ease-in-out infinite",
-                transformOrigin: "154px 138px",
-              }
-            : undefined
-        }
-      />
-    </svg>
-  );
-}
-
-// ============================================================
 // CONSTANTES
 // ============================================================
 
@@ -268,12 +167,6 @@ const NAV_SECTIONS = [
 // HERO
 // ============================================================
 
-const HERO_IMAGES = [
-  "https://images.pexels.com/photos/33516344/pexels-photo-33516344.jpeg?auto=compress&cs=tinysrgb&w=1800",
-  "https://images.pexels.com/photos/30188152/pexels-photo-30188152.jpeg?auto=compress&cs=tinysrgb&w=1800",
-  "https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&q=85&w=1800",
-  "https://images.pexels.com/photos/36335769/pexels-photo-36335769.jpeg?auto=compress&cs=tinysrgb&w=1800",
-];
 
 // ============================================================
 // SERVIÇOS
@@ -450,9 +343,6 @@ const FAQS = [
 export default function LandingPageBSC() {
   const { theme, toggle } = useTheme();
 
-  // Splash
-  const [isBooting, setIsBooting] = useState(true);
-
   const [form, setForm] = useState<FormData>({
     name: "",
     email: "",
@@ -475,15 +365,6 @@ export default function LandingPageBSC() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [heroSlide, setHeroSlide] = useState(0);
   const [visibleSections, setVisibleSections] = useState<RevealState>({});
-
-  // ==========================================================
-  // SPLASH TIMER
-  // ==========================================================
-
-  useEffect(() => {
-    const t = window.setTimeout(() => setIsBooting(false), 1800);
-    return () => window.clearTimeout(t);
-  }, []);
 
   // ==========================================================
   // HERO AUTO SLIDE
@@ -771,86 +652,8 @@ export default function LandingPageBSC() {
           to { transform: rotate(360deg); }
         }
 
-        /* ============ LOGO — TRACE (splash) ============ */
-        @keyframes arcTraceOrange {
-          0%   { stroke-dashoffset: 240; opacity: 0; }
-          15%  { opacity: 1; }
-          60%  { stroke-dashoffset: 0;   opacity: 1; }
-          85%  { stroke-dashoffset: 0;   opacity: 1; }
-          100% { stroke-dashoffset: 240; opacity: 0; }
-        }
-        @keyframes arcTraceBlue {
-          0%   { stroke-dashoffset: 160; opacity: 0; }
-          15%  { opacity: 1; }
-          60%  { stroke-dashoffset: 0;   opacity: 1; }
-          85%  { stroke-dashoffset: 0;   opacity: 1; }
-          100% { stroke-dashoffset: 160; opacity: 0; }
-        }
-        @keyframes logoBreathe {
-          0%, 100% { transform: scale(1); }
-          50%      { transform: scale(1.04); }
-        }
-        @keyframes logoSBreathe {
-          0%, 100% { transform: scale(1); }
-          50%      { transform: scale(1.05); }
-        }
-        @keyframes logoCBreathe {
-          0%, 100% { transform: scale(1); }
-          50%      { transform: scale(1.06); }
-        }
-
         .hero-floating { animation: float 5s ease-in-out infinite; }
         .text-balance { text-wrap: balance; }
-
-        /* ============ SPLASH SCREEN ============ */
-        .bsc-splash {
-          position: fixed;
-          inset: 0;
-          z-index: 200;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          background: #000;
-          transition: opacity 600ms ease, visibility 600ms ease;
-        }
-        .bsc-splash.is-hidden {
-          opacity: 0;
-          visibility: hidden;
-          pointer-events: none;
-        }
-        .bsc-splash-logo {
-          width: 180px;
-          height: 180px;
-          color: #ffffff;
-          animation: splashPulse 2.4s ease-in-out infinite;
-        }
-        .bsc-splash-bar {
-          position: absolute;
-          bottom: 18%;
-          left: 50%;
-          transform: translateX(-50%);
-          width: 180px;
-          height: 2px;
-          background: rgba(255,255,255,0.08);
-          border-radius: 999px;
-          overflow: hidden;
-        }
-        .bsc-splash-bar::after {
-          content: "";
-          position: absolute;
-          inset: 0;
-          width: 40%;
-          background: linear-gradient(90deg, transparent, #ea580c, transparent);
-          animation: splashBar 1.1s ease-in-out infinite;
-        }
-        @keyframes splashPulse {
-          0%, 100% { transform: scale(1);    filter: drop-shadow(0 0 20px rgba(234,88,12,0.25)); }
-          50%      { transform: scale(1.05); filter: drop-shadow(0 0 40px rgba(234,88,12,0.55)); }
-        }
-        @keyframes splashBar {
-          0%   { transform: translateX(-120%); }
-          100% { transform: translateX(320%); }
-        }
 
         @media (prefers-reduced-motion: reduce) {
           *, *::before, *::after {
@@ -859,28 +662,12 @@ export default function LandingPageBSC() {
             scroll-behavior: auto !important;
             transition-duration: 0.01ms !important;
           }
-          .bsc-splash-logo,
-          .bsc-splash-bar::after {
-            animation: none !important;
-          }
           [style*="spinSlow"],
-          [style*="arcTrace"],
-          [style*="logoBreathe"],
-          [style*="logoSBreathe"],
-          [style*="logoCBreathe"] {
+          [style*="arcTrace"] {
             animation: none !important;
           }
         }
       `}</style>
-
-      {/* ====================================================
-          SPLASH SCREEN — variante TRACE
-      ==================================================== */}
-
-      <div className={`bsc-splash ${!isBooting ? "is-hidden" : ""}`}>
-        <BSCLogoTrace animated className="bsc-splash-logo" />
-        <div className="bsc-splash-bar" />
-      </div>
 
       <div className="min-h-screen bg-app text-app font-sans text-sm selection:bg-orange-500 selection:text-black">
 
