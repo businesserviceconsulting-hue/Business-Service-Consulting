@@ -57,6 +57,7 @@ export interface CaseStudy {
   id: string;
   title: string;
   description: string;
+  published?: boolean;
   created_at?: string;
 }
 
@@ -64,5 +65,6 @@ export interface Study {
   id: string;
   title: string;
   content: string;
+  published?: boolean;
   created_at?: string;
 }
