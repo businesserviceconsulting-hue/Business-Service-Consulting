@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Website Optimization and Features</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <!-- Anti-flash: força dark por padrão -->
+<script>
+  (function () {
+    try {
+      var stored = localStorage.getItem("bsc-theme");
+      var theme = stored === "light" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", theme);
+      document.documentElement.classList.toggle("dark", theme === "dark");
+    } catch (e) {
+      document.documentElement.setAttribute("data-theme", "dark");
+      document.documentElement.classList.add("dark");
+    }
+  })();
+</script>
+
+<!-- Favicon (coloca o PNG em /public/logo-bsc.png) -->
+<link rel="icon" type="image/png" href="/logo-bsc.png" />
+<link rel="apple-touch-icon" href="/logo-bsc.png" />
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
