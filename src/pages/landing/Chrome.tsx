@@ -362,7 +362,7 @@ export const CHROME_CSS = `
   .bsc-menu-bg {
     position: absolute;
     inset: 0;
-    background: rgba(3, 8, 10, 0.55);
+    background: rgba(4, 9, 24, 0.6);
     backdrop-filter: blur(6px);
     opacity: 0;
     transition: opacity 500ms ease;

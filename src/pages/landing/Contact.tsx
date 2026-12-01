@@ -12,7 +12,13 @@ import { scrollToId } from "./hooks";
 type Form = { name: string; email: string; phone: string; service: string; message: string };
 const EMPTY: Form = { name: "", email: "", phone: "", service: SERVICES[0].title, message: "" };
 
-export function Contact({ service, onServiceUsed }: { service: string | null; onServiceUsed: () => void }) {
+export function Contact({
+  request,
+  onServiceUsed,
+}: {
+  request: { service: string; message?: string } | null;
+  onServiceUsed: () => void;
+}) {
   const [form, setForm] = useState<Form>(EMPTY);
   const [status, setStatus] = useState<{ loading: boolean; ok: string | null; err: string | null }>({
     loading: false,
@@ -22,11 +28,11 @@ export function Contact({ service, onServiceUsed }: { service: string | null; on
 
   /* Serviço escolhido noutra parte da página (hero, lista, modal) ou via ?servico= */
   useEffect(() => {
-    if (service) {
-      setForm((f) => ({ ...f, service }));
+    if (request) {
+      setForm((f) => ({ ...f, service: request.service, message: request.message ?? f.message }));
       onServiceUsed();
     }
-  }, [service, onServiceUsed]);
+  }, [request, onServiceUsed]);
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get("servico");
@@ -75,7 +81,7 @@ export function Contact({ service, onServiceUsed }: { service: string | null; on
   return (
     <section id="contact" className="bsc-section">
       <div className="bsc-container">
-        <div className="bsc-panel bsc-noise bsc-contact" data-reveal>
+        <div className="bsc-panel bsc-fire bsc-noise bsc-contact" data-reveal>
           <div className="bsc-contact-copy">
             <p className="t-eyebrow is-accent">Próximo passo</p>
             <h2 className="t-heading bsc-contact-title">
@@ -158,7 +164,7 @@ export function Contact({ service, onServiceUsed }: { service: string | null; on
               <span>
                 Mensagem <em>opcional</em>
               </span>
-              <textarea name="message" rows={3} value={form.message} onChange={change} placeholder="Conte-nos brevemente o que precisa…" />
+              <textarea name="message" rows={form.message.includes("\n") ? 5 : 3} value={form.message} onChange={change} placeholder="Conte-nos brevemente o que precisa…" />
             </label>
 
             <button type="submit" className="bsc-btn bsc-btn--solid bsc-form-submit" disabled={status.loading}>
@@ -338,6 +344,13 @@ export const CONTACT_CSS = `
   }
   @media (min-width: 1000px) { .bsc-contact { grid-template-columns: 1fr 1fr; } }
   .bsc-contact-copy { position: relative; z-index: 2; }
+  .bsc-fire .bsc-contact-list svg { color: #ffc4ad; }
+  .bsc-fire .bsc-contact-list a:hover { color: #ffc4ad; }
+  .bsc-fire .bsc-form { background: rgba(20, 0, 0, 0.32); }
+  .bsc-fire .bsc-field input, .bsc-fire .bsc-field select, .bsc-fire .bsc-field textarea { background: rgba(255,255,255,0.07); border-color: rgba(255,255,255,0.16); }
+  .bsc-fire .bsc-field input:focus, .bsc-fire .bsc-field select:focus, .bsc-fire .bsc-field textarea:focus { border-color: #fff; box-shadow: 0 0 0 4px rgba(255,255,255,0.14); }
+  .bsc-fire .bsc-form-msg.is-ok { color: #fff; background: rgba(11, 27, 61, 0.55); }
+  .bsc-fire .bsc-form-msg.is-err { color: #fff; background: rgba(0, 0, 0, 0.35); }
   .bsc-contact-title { margin: 14px 0 18px; font-size: clamp(28px, 3.5vw, 46px); }
   .bsc-contact-list { list-style: none; margin: 36px 0 0; padding: 0; display: grid; gap: 20px; }
   .bsc-contact-list li { display: flex; gap: 14px; align-items: flex-start; }
@@ -442,7 +455,7 @@ export const CONTACT_CSS = `
     display: grid;
     place-items: center;
     padding: 20px;
-    background: rgba(3, 8, 10, 0.7);
+    background: rgba(4, 9, 24, 0.72);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     animation: bscFade 300ms ease both;
@@ -470,12 +483,12 @@ export const CONTACT_CSS = `
     display: grid;
     place-items: center;
     color: #fff;
-    background: var(--orange);
-    box-shadow: 0 16px 40px -12px color-mix(in srgb, var(--orange) 70%, transparent);
+    background: var(--fire);
+    box-shadow: 0 16px 40px -12px rgba(231, 8, 0, 0.6);
     opacity: 0;
     transform: translateY(20px) scale(0.9);
     transition: opacity 500ms ease, transform 600ms var(--ease), background-color 300ms ease;
   }
   .bsc-fab.is-in { opacity: 1; transform: none; }
-  .bsc-fab:hover { background: var(--orange-strong); transform: translateY(-3px); }
+  .bsc-fab:hover { filter: brightness(1.1); transform: translateY(-3px); }
 `;

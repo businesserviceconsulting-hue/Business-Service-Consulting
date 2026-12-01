@@ -17,6 +17,7 @@ import {
 } from "./landing/Sections";
 import { CONTACT_CSS, Contact, Footer, ServiceModal, WhatsAppFab } from "./landing/Contact";
 import { NAV_SECTIONS, type Service } from "./landing/data";
+import { SIM_CSS, Simulator, type SimRequest } from "./landing/Simulator";
 import { scrollToId, useActiveSection, useRevealOnScroll, useScrolled, useTheme } from "./landing/hooks";
 
 /* =========================================================
@@ -37,11 +38,15 @@ export default function LandingPageBSC() {
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [modal, setModal] = useState<Service | null>(null);
-  const [requested, setRequested] = useState<string | null>(null);
+  const [requested, setRequested] = useState<{ service: string; message?: string } | null>(null);
 
   const request = useCallback((s: Service) => {
     setModal(null);
-    setRequested(s.title);
+    setRequested({ service: s.title });
+    scrollToId("contact");
+  }, []);
+  const requestFromSim = useCallback((r: SimRequest) => {
+    setRequested(r);
     scrollToId("contact");
   }, []);
   const clearRequested = useCallback(() => setRequested(null), []);
@@ -50,7 +55,7 @@ export default function LandingPageBSC() {
 
   return (
     <div className="bsc">
-      <style>{CHROME_CSS + HERO_CSS + SECTIONS_CSS + CONTACT_CSS}</style>
+      <style>{CHROME_CSS + HERO_CSS + SECTIONS_CSS + SIM_CSS + CONTACT_CSS}</style>
 
       <Rail onMenu={() => setMenuOpen(true)} theme={theme} onToggleTheme={toggle} visible={intro} />
       <Header
@@ -70,12 +75,13 @@ export default function LandingPageBSC() {
           <About />
           <Resolve />
           <ServicesIndex onOpen={setModal} />
+          <Simulator onRequest={requestFromSim} />
           <Process />
           <CasesGallery />
           <WhyBSC />
           <Team />
           <Faq />
-          <Contact service={requested} onServiceUsed={clearRequested} />
+          <Contact request={requested} onServiceUsed={clearRequested} />
         </main>
         <Footer />
       </div>

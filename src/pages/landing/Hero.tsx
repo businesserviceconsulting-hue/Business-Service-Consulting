@@ -102,7 +102,7 @@ export function Hero({
       }}
     >
       <div className="bsc-container">
-        <div className="bsc-panel bsc-noise bsc-hero-panel">
+        <div className="bsc-panel bsc-fire bsc-noise bsc-hero-panel">
           {/* Imagens (cruzam-se) */}
           <div className="bsc-hero-media" aria-hidden="true">
             {SERVICES.map((item, i) => (
@@ -169,6 +169,7 @@ export function Hero({
             {/* Sub-navegação (como "+ TOP FEATURES") */}
             <nav className="bsc-hero-subnav" aria-label="Atalhos">
               {[
+                ["simulador", "Simular crédito"],
                 ["process", "Como trabalhamos"],
                 ["cases", "Casos"],
                 ["faq", "Perguntas"],
@@ -239,7 +240,9 @@ export const HERO_CSS = `
     object-fit: cover;
     transform: scale(1.06);
     transition: transform 7000ms linear;
-    filter: saturate(0.85) contrast(1.05);
+    filter: grayscale(1) contrast(1.15) brightness(1.05);
+    mix-blend-mode: luminosity;
+    opacity: 0.32;
   }
   .bsc-hero-img.is-active { opacity: 1; }
   .bsc-hero-img.is-active img { transform: scale(1); }
@@ -263,7 +266,20 @@ export const HERO_CSS = `
         linear-gradient(to top, var(--panel) 18%, color-mix(in srgb, var(--panel) 75%, transparent) 55%, color-mix(in srgb, var(--panel) 35%, transparent) 100%);
     }
   }
-  [data-theme="light"] .bsc-hero-img img { filter: saturate(0.9) brightness(1.02); }
+  .bsc-hero-content, .bsc-hero-bar, .bsc-hero-arrow { z-index: 2; }
+  .bsc-fire .bsc-hero-dot i { background: #fff; }
+  .bsc-fire .bsc-hero-dot { background: rgba(255,255,255,0.25); }
+  .bsc-fire .bsc-hero-dot.is-active { background: rgba(255,255,255,0.25); }
+  .bsc-fire .bsc-hero-step svg { color: #fff; }
+  .bsc-fire .bsc-hero-bar { background: rgba(20, 0, 0, 0.28); }
+  .bsc-fire .bsc-hero-shade {
+    background:
+      linear-gradient(to right, rgba(30, 0, 0, 0.78) 0%, rgba(30, 0, 0, 0.38) 38%, rgba(30, 0, 0, 0) 68%),
+      linear-gradient(to top, rgba(30, 0, 0, 0.45) 0%, rgba(30, 0, 0, 0) 40%);
+  }
+  @media (max-width: 899px) {
+    .bsc-fire .bsc-hero-shade { background: linear-gradient(to top, rgba(30,0,0,0.85) 20%, rgba(30,0,0,0.45) 60%, rgba(30,0,0,0.15) 100%); }
+  }
 
   /* Número gigante */
   .bsc-hero-mark-wrap {
