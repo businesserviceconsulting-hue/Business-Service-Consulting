@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, Calculator, Download, Info, X } from "lucide-react";
-import { aplicarTaxas, compararBancos, type SimInput, type SimResult, type Sector } from "../../lib/simuladores";
+import { ArrowRight, Calculator, Download, Info, Plus, Trash2, X } from "lucide-react";
+import { aplicarTaxas, compararBancos, type Divida, type SimInput, type SimResult, type Sector } from "../../lib/simuladores";
 import { supabase } from "../../lib/supabase";
 
 /* =========================================================
@@ -23,8 +23,10 @@ export interface SimRequest {
 const SECTORS: { id: Sector; label: string }[] = [
   { id: "publico", label: "Função pública" },
   { id: "mint", label: "Ministério do Interior" },
-  { id: "privado", label: "Sector privado" },
 ];
+
+type Modo = "novo" | "compra";
+const MAX_DIVIDAS = 5;
 
 const PRAZO_MARKS = [12, 24, 36, 48, 60, 72, 84];
 
@@ -66,6 +68,10 @@ export function Simulator({ onRequest }: { onRequest: (r: SimRequest) => void })
   const [ordem, setOrdem] = useState<"prestacao" | "receber">("prestacao");
   const [detalhe, setDetalhe] = useState<SimResult | null>(null);
   const [ratesVersion, setRatesVersion] = useState(0);
+  const [modo, setModo] = useState<Modo>("novo");
+  const [dividas, setDividas] = useState<Divida[]>([{ credor: "", saldo: 80000, prestacao: 4500 }]);
+  const compra = modo === "compra";
+  const setDivida = (k: number, v: Partial<Divida>) => setDividas((ds) => ds.map((d, j) => (j === k ? { ...d, ...v } : d)));
 
   /* Taxas actualizadas no painel (se falhar, ficam as de fábrica) */
   useEffect(() => {
@@ -83,8 +89,19 @@ export function Simulator({ onRequest }: { onRequest: (r: SimRequest) => void })
     };
   }, []);
 
-  const input: SimInput = { liquido, bruto: bruto || undefined, outrasPrestacoes: outras, montante, prazo, sector, idade: idade || undefined };
-  const results = useMemo(() => compararBancos(input), [liquido, bruto, outras, montante, prazo, sector, idade, ratesVersion]); // eslint-disable-line react-hooks/exhaustive-deps
+  const input: SimInput = {
+    liquido,
+    bruto: bruto || undefined,
+    outrasPrestacoes: outras,
+    montante,
+    prazo,
+    sector,
+    idade: idade || undefined,
+    dividas: compra ? dividas : undefined,
+  };
+  const results = useMemo(() => compararBancos(input), [liquido, bruto, outras, montante, prazo, sector, idade, ratesVersion, compra, dividas]); // eslint-disable-line react-hooks/exhaustive-deps
+  const saldoDividas = compra ? dividas.reduce((a, d) => a + d.saldo, 0) : 0;
+  const receberFinal = (r: SimResult) => r.compra?.valorFinal ?? r.valorAReceber;
 
   const ordenados = useMemo(() => {
     // Dentro dos critérios → sujeito a análise → fora → indisponível
@@ -93,7 +110,7 @@ export function Simulator({ onRequest }: { onRequest: (r: SimRequest) => void })
     return [...results].sort((a, b) => {
       const s = score(a) - score(b);
       if (s) return s;
-      return ordem === "prestacao" ? a.prestacao - b.prestacao : b.valorAReceber - a.valorAReceber;
+      return ordem === "prestacao" ? a.prestacao - b.prestacao : receberFinal(b) - receberFinal(a);
     });
   }, [results, ordem]);
 
@@ -120,10 +137,22 @@ export function Simulator({ onRequest }: { onRequest: (r: SimRequest) => void })
         bruto: bruto || null,
         outrasPrestacoes: outras,
         sector,
+        ...(r.compra
+          ? {
+              tipo: "compra_divida",
+              dividas: dividas.filter((d) => d.saldo > 0 || d.prestacao > 0).map((d) => ({ credor: d.credor?.trim().slice(0, 60) || null, saldo: d.saldo, prestacao: d.prestacao })),
+              saldoDividas: Math.round(r.compra.saldoTotal),
+              valorFinal: Math.round(r.compra.valorFinal * 100) / 100,
+              diferencaMensal: Math.round(r.compra.diferencaMensal * 100) / 100,
+            }
+          : {}),
       },
       message:
-        `Simulação no site — ${r.nome} (${r.produto})\n` +
+        `Simulação no site — ${r.compra ? "COMPRA DE DÍVIDA · " : ""}${r.nome} (${r.produto})\n` +
         `Montante: ${fmt(montante, 0)} · Prazo: ${r.prazo} meses · Prestação estimada: ${fmt(r.prestacao)}\n` +
+        (r.compra
+          ? `Dívidas a liquidar: ${fmt(r.compra.saldoTotal, 0)} (prestações actuais ${fmt(r.compra.prestacoesLibertadas, 0)}/mês) · Fica para o cliente: ${fmt(r.compra.valorFinal, 0)}\n`
+          : "") +
         `Salário líquido: ${fmt(liquido, 0)}${outras ? ` · Outras prestações: ${fmt(outras, 0)}` : ""} · ${SECTORS.find((s) => s.id === sector)?.label}`,
     });
 
@@ -138,8 +167,8 @@ export function Simulator({ onRequest }: { onRequest: (r: SimRequest) => void })
             Compare os <span className="t-orange">bancos parceiros</span>
           </h2>
           <p className="t-lead bsc-head-lead" data-reveal style={{ "--rd": "160ms" } as React.CSSProperties}>
-            Indique o seu salário e o crédito que procura. Mostramos a prestação, os custos e quanto recebe em cada
-            banco, com base nas condições de cada um.
+            Indique o seu salário e o crédito que procura — ou as dívidas que quer transferir. Mostramos a prestação,
+            os custos e quanto recebe em cada banco, com base nas condições de cada um.
           </p>
         </div>
 
@@ -149,6 +178,29 @@ export function Simulator({ onRequest }: { onRequest: (r: SimRequest) => void })
             <p className="bsc-sim-form-title">
               <Calculator size={16} /> Os seus dados
             </p>
+
+            <div className="bsc-field">
+              <span>O que pretende?</span>
+              <div className="bsc-seg" role="radiogroup" aria-label="Tipo de simulação">
+                <button type="button" role="radio" aria-checked={!compra} className={!compra ? "is-active" : ""} onClick={() => setModo("novo")}>
+                  Crédito novo
+                </button>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={compra}
+                  className={compra ? "is-active" : ""}
+                  onClick={() => {
+                    setModo("compra");
+                    // sugere um montante que cubra as dívidas
+                    const s = dividas.reduce((a, d) => a + d.saldo, 0);
+                    if (montante < s) setMontante(Math.ceil((s * 1.1) / 5000) * 5000);
+                  }}
+                >
+                  Compra de dívida
+                </button>
+              </div>
+            </div>
 
             <div className="bsc-field">
               <span>Onde trabalha?</span>
@@ -168,10 +220,51 @@ export function Simulator({ onRequest }: { onRequest: (r: SimRequest) => void })
               </div>
             </div>
 
-            <MoneyField label="Salário líquido" hint="O que recebe por mês, depois de todos os descontos." value={liquido} onChange={setLiquido} />
+            <MoneyField
+              label="Salário líquido"
+              hint={compra ? "O que recebe hoje, já com as prestações das dívidas descontadas." : "O que recebe por mês, depois de todos os descontos."}
+              value={liquido}
+              onChange={setLiquido}
+            />
+
+            {compra && (
+              <div className="bsc-field bsc-debts">
+                <span>Dívidas a comprar</span>
+                {dividas.map((d, k) => (
+                  <div className="bsc-debt" key={k}>
+                    <div className="bsc-debt-head">
+                      <input
+                        className="bsc-debt-name"
+                        value={d.credor ?? ""}
+                        maxLength={60}
+                        placeholder={`Crédito ${k + 1} (banco ou credor)`}
+                        onChange={(e) => setDivida(k, { credor: e.target.value })}
+                        aria-label={`Credor da dívida ${k + 1}`}
+                      />
+                      {dividas.length > 1 && (
+                        <button type="button" className="bsc-debt-del" onClick={() => setDividas((ds) => ds.filter((_, j) => j !== k))} aria-label={`Remover dívida ${k + 1}`}>
+                          <Trash2 size={14} />
+                        </button>
+                      )}
+                    </div>
+                    <div className="bsc-form-row">
+                      <MoneyField label="Saldo a liquidar" value={d.saldo} onChange={(n) => setDivida(k, { saldo: n })} />
+                      <MoneyField label="Prestação actual" value={d.prestacao} onChange={(n) => setDivida(k, { prestacao: n })} />
+                    </div>
+                  </div>
+                ))}
+                {dividas.length < MAX_DIVIDAS && (
+                  <button type="button" className="bsc-debt-add" onClick={() => setDividas((ds) => [...ds, { credor: "", saldo: 0, prestacao: 0 }])}>
+                    <Plus size={14} /> Adicionar outra dívida
+                  </button>
+                )}
+                <small>O saldo a liquidar está na declaração de dívida do seu banco actual.</small>
+              </div>
+            )}
+
             <div className="bsc-form-row">
               <MoneyField label="Salário bruto" value={bruto} onChange={setBruto} optional />
-              <MoneyField label="Outras prestações" value={outras} onChange={setOutras} optional />
+              <MoneyField label={compra ? "Outras prestações que ficam" : "Outras prestações"} value={outras} onChange={setOutras} optional />
             </div>
 
             <label className="bsc-field bsc-sim-field">
@@ -190,6 +283,7 @@ export function Simulator({ onRequest }: { onRequest: (r: SimRequest) => void })
                 onChange={(e) => setMontante(Number(e.target.value))}
                 aria-label="Montante"
               />
+              {compra && <small>Tem de cobrir as dívidas ({fmt(saldoDividas, 0)}) e os custos iniciais. O que sobrar é seu.</small>}
             </label>
 
             <label className="bsc-field bsc-sim-field">
@@ -229,9 +323,12 @@ export function Simulator({ onRequest }: { onRequest: (r: SimRequest) => void })
               <div>
                 <p className="t-eyebrow">Resultado</p>
                 <p className="bsc-sim-summary-text">
+                  {compra && `Compra de dívidas de ${fmt(saldoDividas, 0)}. `}
                   {elegiveis.length
                     ? `${elegiveis.length} de ${results.length} bancos dentro dos critérios. Melhor opção: ${melhor?.nome}.`
-                    : "Nenhum banco com critérios conhecidos aceita este pedido como está. Veja quanto pode pedir em cada um."}
+                    : compra
+                      ? "Nenhum banco com critérios conhecidos aceita esta compra como está. Ajuste o montante ou o prazo em cada banco."
+                      : "Nenhum banco com critérios conhecidos aceita este pedido como está. Veja quanto pode pedir em cada um."}
                   {emAnalise.length > 0 && ` ${emAnalise.map((r) => r.nome).join(", ")}: sujeito a análise do banco.`}
                 </p>
               </div>
@@ -254,6 +351,7 @@ export function Simulator({ onRequest }: { onRequest: (r: SimRequest) => void })
                   onDetails={() => setDetalhe(r)}
                   onRequest={() => pedir(r)}
                   onUseMax={() => r.montanteMaximo && setMontante(r.montanteMaximo)}
+                  onUseMin={() => r.compra && setMontante(r.compra.montanteMinimo)}
                 />
               ))}
             </div>
@@ -280,19 +378,21 @@ function BankCard({
   onDetails,
   onRequest,
   onUseMax,
+  onUseMin,
 }: {
   r: SimResult;
   best: boolean;
   onDetails: () => void;
   onRequest: () => void;
   onUseMax: () => void;
+  onUseMin: () => void;
 }) {
   const status = !r.disponivel
     ? { cls: "is-off", txt: "Indisponível" }
     : r.dentroCriterios === true
       ? { cls: "is-ok", txt: "Dentro dos critérios" }
       : r.dentroCriterios === false
-        ? { cls: "is-bad", txt: "Acima da capacidade" }
+        ? { cls: "is-bad", txt: r.compra && r.compra.valorFinal < 0 && (r.montanteMaximo == null || r.montanteMaximo >= r.compra.montanteMinimo) ? "Montante insuficiente" : "Acima da capacidade" }
         : { cls: "is-neutral", txt: "Sujeito a análise" };
 
   const fill = r.taxaEsforco == null ? 0 : Math.min(1, r.taxaEsforco / Math.max(r.limiteEsforco || 0.5, 0.01));
@@ -320,15 +420,34 @@ function BankCard({
             </span>
           </div>
 
-          <dl className="bsc-bank-rows">
+          <dl className={`bsc-bank-rows ${r.compra ? "is-compra" : ""}`}>
+            {r.compra ? (
+              <>
+                <div>
+                  <dt>Liquida dívidas</dt>
+                  <dd>{fmt(r.compra.saldoTotal, 0)}</dd>
+                </div>
+                <div className={r.compra.valorFinal < 0 ? "is-neg" : "is-pos"}>
+                  <dt>Fica para si{r.valorAReceberEstimado ? " (est.)" : ""}</dt>
+                  <dd>{fmt(r.compra.valorFinal, 0)}</dd>
+                </div>
+                <div>
+                  <dt>{r.compra.diferencaMensal >= 0 ? "Paga menos por mês" : "Paga mais por mês"}</dt>
+                  <dd>{fmt(Math.abs(r.compra.diferencaMensal), 0)}</dd>
+                </div>
+              </>
+            ) : (
             <div>
               <dt>Recebe{r.valorAReceberEstimado ? " (est.)" : ""}</dt>
               <dd>{fmt(r.valorAReceber, 0)}</dd>
             </div>
+            )}
+            {!r.compra && (
             <div>
               <dt>Custos iniciais</dt>
               <dd>{fmt(r.totalEncargosIniciais, 0)}</dd>
             </div>
+            )}
             <div>
               <dt>Total a pagar</dt>
               <dd>{fmt(r.totalAReembolsar, 0)}</dd>
@@ -346,6 +465,11 @@ function BankCard({
             <p className="bsc-effort-note">{r.criterioTexto}</p>
           </div>
 
+          {r.compra && r.compra.valorFinal < 0 && (r.montanteMaximo == null || r.montanteMaximo >= r.compra.montanteMinimo) && (
+            <button type="button" className="bsc-bank-max" onClick={onUseMin}>
+              Mínimo para liquidar as dívidas <b>{fmt(r.compra.montanteMinimo, 0)}</b> <span>usar →</span>
+            </button>
+          )}
           {r.montanteMaximo != null && (
             <button type="button" className="bsc-bank-max" onClick={onUseMax} disabled={!r.montanteMaximo}>
               {r.montanteMaximo > 0 ? (
@@ -439,6 +563,26 @@ function DetailModal({ r, montante, onClose, onRequest }: { r: SimResult; montan
               <span>Valor a receber{r.valorAReceberEstimado ? " (estimado)" : ""}</span>
               <b>{fmt(r.valorAReceber)}</b>
             </li>
+            {r.compra && (
+              <>
+                <li>
+                  <span>Liquidação das dívidas</span>
+                  <b>−{fmt(r.compra.saldoTotal)}</b>
+                </li>
+                <li className="is-total">
+                  <span>Fica para si depois da compra</span>
+                  <b>{fmt(r.compra.valorFinal)}</b>
+                </li>
+                <li>
+                  <span>Prestações que deixa de pagar</span>
+                  <b>{fmt(r.compra.prestacoesLibertadas)}</b>
+                </li>
+                <li>
+                  <span>Nova prestação</span>
+                  <b>{fmt(r.prestacao)}</b>
+                </li>
+              </>
+            )}
           </ul>
 
           {r.notas.length > 0 && (
@@ -617,6 +761,22 @@ export const SIM_CSS = `
   .bsc-bank-rows { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   .bsc-bank-rows dt { font-size: 9.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--subtle); }
   .bsc-bank-rows dd { margin: 4px 0 0; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .bsc-bank-rows.is-compra { grid-template-columns: repeat(2, 1fr); }
+  .bsc-bank-rows .is-pos dd { color: #34d399; }
+  .bsc-bank-rows .is-neg dd { color: var(--orange); }
+  [data-theme="light"] .bsc-bank-rows .is-pos dd { color: #15803d; }
+  .bsc-bank-max + .bsc-bank-max { margin-top: 8px; }
+
+  .bsc-debts { gap: 10px; }
+  .bsc-debt { display: grid; gap: 10px; padding: 12px; border-radius: 14px; border: 1px solid var(--line); background: color-mix(in srgb, var(--panel-2) 55%, transparent); }
+  .bsc-debt-head { display: flex; align-items: center; gap: 8px; }
+  .bsc-debt-name { flex: 1; min-width: 0; height: 34px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--line); background: transparent; color: var(--text); font: inherit; font-size: 13px; font-weight: 600; outline: none; }
+  .bsc-debt-name:focus { border-color: var(--orange); }
+  .bsc-debt-del { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 9px; color: var(--subtle); border: 1px solid var(--line); }
+  .bsc-debt-del:hover { color: var(--orange); border-color: var(--orange); }
+  .bsc-debt-add { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 38px; border-radius: 10px; border: 1px dashed var(--line-strong); color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; transition: border-color 250ms ease, color 250ms ease; }
+  .bsc-debt-add:hover { border-color: var(--orange); color: var(--text); }
+  .bsc-debts > small { font-size: 11px; color: var(--subtle); }
 
   .bsc-effort-top { display: flex; justify-content: space-between; gap: 10px; font-size: 11px; color: var(--muted); }
   .bsc-effort-bar { margin-top: 8px; height: 5px; border-radius: 999px; background: var(--line); overflow: hidden; }

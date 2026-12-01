@@ -383,7 +383,7 @@ function LeadDrawer({
           {sim && (
             <div className="adm-sim">
               <div className="adm-sim-head">
-                <b>{String(sim.banco ?? (lead.bank ? BANK_NAMES[lead.bank] : "Simulação"))}</b>
+                <b>{String(sim.banco ?? (lead.bank ? BANK_NAMES[lead.bank] : "Simulação"))}{sim.tipo === "compra_divida" ? " · compra de dívida" : ""}</b>
                 <span className="t-small" style={{ color: "rgba(243,245,250,0.6)" }}>{String(sim.produto ?? "")}</span>
               </div>
               <div className="adm-sim-grid">
@@ -394,6 +394,20 @@ function LeadDrawer({
                 <div><p>A receber</p><strong>{fmtMT(sim.valorAReceber)}</strong></div>
                 <div><p>Taxa de esforço</p><strong>{fmtPct(sim.taxaEsforco, 1)}</strong></div>
               </div>
+              {sim.tipo === "compra_divida" && (
+                <div className="adm-sim-grid" style={{ marginTop: 12, paddingTop: 12, borderTop: "1px solid rgba(255,255,255,0.1)" }}>
+                  <div><p>Compra de dívida</p><strong>{fmtMT(sim.saldoDividas)}</strong></div>
+                  <div><p>Fica para o cliente</p><strong>{fmtMT(sim.valorFinal)}</strong></div>
+                  <div><p>Diferença mensal</p><strong>{typeof sim.diferencaMensal === "number" ? `${sim.diferencaMensal >= 0 ? "−" : "+"}${fmtMT(Math.abs(sim.diferencaMensal))}` : "—"}</strong></div>
+                  {Array.isArray(sim.dividas) &&
+                    (sim.dividas as { credor?: string | null; saldo?: number; prestacao?: number }[]).map((d, k) => (
+                      <div key={k} style={{ gridColumn: "1 / -1" }}>
+                        <p>{d.credor || `Dívida ${k + 1}`}</p>
+                        <strong style={{ fontSize: 13 }}>Saldo {fmtMT(d.saldo)} · prestação {fmtMT(d.prestacao)}</strong>
+                      </div>
+                    ))}
+                </div>
+              )}
               <div className="adm-sim-foot">
                 {sim.dentroCriterios === true ? "✓ Dentro dos critérios do banco" : sim.dentroCriterios === false ? "✕ Fora dos critérios do banco" : "Sujeito a análise do banco"}
                 {" · "}Líquido {fmtMT(sim.liquido)}
