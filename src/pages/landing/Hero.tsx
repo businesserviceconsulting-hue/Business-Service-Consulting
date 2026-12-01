@@ -169,6 +169,7 @@ export function Hero({
             {/* Sub-navegação (como "+ TOP FEATURES") */}
             <nav className="bsc-hero-subnav" aria-label="Atalhos">
               {[
+                ["simulador", "Simular crédito"],
                 ["process", "Como trabalhamos"],
                 ["cases", "Casos"],
                 ["faq", "Perguntas"],

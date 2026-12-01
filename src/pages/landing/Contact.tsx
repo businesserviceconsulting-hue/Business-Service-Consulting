@@ -12,7 +12,13 @@ import { scrollToId } from "./hooks";
 type Form = { name: string; email: string; phone: string; service: string; message: string };
 const EMPTY: Form = { name: "", email: "", phone: "", service: SERVICES[0].title, message: "" };
 
-export function Contact({ service, onServiceUsed }: { service: string | null; onServiceUsed: () => void }) {
+export function Contact({
+  request,
+  onServiceUsed,
+}: {
+  request: { service: string; message?: string } | null;
+  onServiceUsed: () => void;
+}) {
   const [form, setForm] = useState<Form>(EMPTY);
   const [status, setStatus] = useState<{ loading: boolean; ok: string | null; err: string | null }>({
     loading: false,
@@ -22,11 +28,11 @@ export function Contact({ service, onServiceUsed }: { service: string | null; on
 
   /* Serviço escolhido noutra parte da página (hero, lista, modal) ou via ?servico= */
   useEffect(() => {
-    if (service) {
-      setForm((f) => ({ ...f, service }));
+    if (request) {
+      setForm((f) => ({ ...f, service: request.service, message: request.message ?? f.message }));
       onServiceUsed();
     }
-  }, [service, onServiceUsed]);
+  }, [request, onServiceUsed]);
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get("servico");
@@ -158,7 +164,7 @@ export function Contact({ service, onServiceUsed }: { service: string | null; on
               <span>
                 Mensagem <em>opcional</em>
               </span>
-              <textarea name="message" rows={3} value={form.message} onChange={change} placeholder="Conte-nos brevemente o que precisa…" />
+              <textarea name="message" rows={form.message.includes("\n") ? 5 : 3} value={form.message} onChange={change} placeholder="Conte-nos brevemente o que precisa…" />
             </label>
 
             <button type="submit" className="bsc-btn bsc-btn--solid bsc-form-submit" disabled={status.loading}>

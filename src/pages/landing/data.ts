@@ -18,6 +18,7 @@ export const CONTACTS = {
 export const NAV_SECTIONS = [
   { id: "about", label: "Sobre" },
   { id: "services", label: "Serviços" },
+  { id: "simulador", label: "Simulador" },
   { id: "process", label: "Processo" },
   { id: "cases", label: "Casos" },
   { id: "team", label: "Equipa" },
