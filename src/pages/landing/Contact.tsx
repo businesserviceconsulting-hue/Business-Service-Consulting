@@ -338,7 +338,7 @@ export const CONTACT_CSS = `
   }
   @media (min-width: 1000px) { .bsc-contact { grid-template-columns: 1fr 1fr; } }
   .bsc-contact-copy { position: relative; z-index: 2; }
-  .bsc-contact-title { margin: 16px 0 20px; font-size: clamp(34px, 4.4vw, 58px); }
+  .bsc-contact-title { margin: 14px 0 18px; font-size: clamp(28px, 3.5vw, 46px); }
   .bsc-contact-list { list-style: none; margin: 36px 0 0; padding: 0; display: grid; gap: 20px; }
   .bsc-contact-list li { display: flex; gap: 14px; align-items: flex-start; }
   .bsc-contact-list svg { margin-top: 3px; color: var(--orange); flex: none; }
@@ -358,7 +358,7 @@ export const CONTACT_CSS = `
     gap: 14px;
   }
   .bsc-form-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
-  .bsc-form-title { margin: 0; font-family: var(--font-display); font-weight: 750; font-stretch: 88%; font-size: 22px; text-transform: uppercase; }
+  .bsc-form-title { margin: 0; font-family: var(--font-display); font-weight: 750; font-stretch: 88%; font-size: 19px; text-transform: uppercase; }
   .bsc-form-row { display: grid; gap: 14px; }
   @media (min-width: 560px) { .bsc-form-row { grid-template-columns: 1fr 1fr; } }
   .bsc-field { display: grid; gap: 7px; }
@@ -454,7 +454,7 @@ export const CONTACT_CSS = `
   .bsc-modal-n { position: absolute; right: 22px; bottom: -16px; font-size: 110px; color: rgba(255,255,255,0.14); z-index: 1; line-height: 1; }
   .bsc-modal-close { position: absolute; top: 14px; right: 14px; z-index: 2; color: #fff; background: rgba(0,0,0,0.35); }
   .bsc-modal-body { padding: 8px clamp(22px, 4vw, 36px) 32px; display: grid; gap: 14px; }
-  .bsc-modal-body h3 { margin: 0; font-size: clamp(30px, 4vw, 44px); }
+  .bsc-modal-body h3 { margin: 0; font-size: clamp(26px, 3.2vw, 36px); }
   .bsc-modal-body .t-lead { margin: 0; }
   .bsc-modal-actions { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
 
