@@ -38,8 +38,9 @@ interface AppSplashProps {
    CONSTANTES
 ========================================================= */
 
-const ORANGE = "#f08225";
-const BLUE = "#1eb1e5";
+/* Paleta do site: vermelho da campanha + azul-marinho */
+const ORANGE = "#ff4a1c";
+const BLUE = "#fe5b27";
 const TASK_TIMEOUT = 4000;
 const EXIT_MS = 950;
 const SKIP_AFTER_MS = 300;
@@ -327,7 +328,7 @@ function useDotField(
           const alpha = clamp((0.035 + wave * 0.035 + near * 0.6) * fadeIn);
 
           ctx.fillStyle =
-            near > 0.02 ? `rgba(234, 120, 60, ${alpha})` : `rgba(255,255,255,${alpha})`;
+            near > 0.02 ? `rgba(255, 74, 28, ${alpha})` : `rgba(255,255,255,${alpha})`;
           ctx.beginPath();
           ctx.arc(px, py, 0.9 + near * 1.1, 0, Math.PI * 2);
           ctx.fill();
@@ -636,7 +637,7 @@ const SPLASH_CSS = `
     display: flex;
     align-items: center;
     justify-content: center;
-    background: radial-gradient(ellipse at 50% 45%, #0c0b0a 0%, #050505 60%, #000 100%);
+    background: radial-gradient(ellipse at 50% 45%, #10224a 0%, #07112a 55%, #030816 100%);
     color: #fff;
     cursor: pointer;
     user-select: none;
@@ -663,7 +664,7 @@ const SPLASH_CSS = `
     transform: translate(-50%, -50%);
     border-radius: 50%;
     border: 2px solid ${ORANGE};
-    box-shadow: 0 0 40px rgba(234,88,12,0.55), inset 0 0 40px rgba(234,88,12,0.3);
+    box-shadow: 0 0 40px rgba(231,8,0,0.55), inset 0 0 40px rgba(254,91,39,0.3);
     opacity: 0;
     pointer-events: none;
   }
@@ -809,7 +810,7 @@ const SPLASH_CSS = `
     align-items: center;
     justify-content: center;
     gap: 1.5rem;
-    background: #050505;
+    background: #07112a;
     animation: bscFade 250ms ease-out both;
   }
   .bsc-compact-logo {

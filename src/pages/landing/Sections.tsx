@@ -539,7 +539,7 @@ export const SECTIONS_CSS = `
     .bsc-stat:last-child { border-right: 0; }
   }
   @media (max-width: 899px) { .bsc-stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); } }
-  .bsc-stat-value { font-size: clamp(34px, 4vw, 52px); color: var(--orange); font-variant-numeric: tabular-nums; }
+  .bsc-stat-value { font-size: clamp(34px, 4vw, 52px); background: var(--fire); -webkit-background-clip: text; background-clip: text; color: transparent; font-variant-numeric: tabular-nums; }
   .bsc-stat-label { font-size: 12px; color: var(--muted); max-width: 190px; line-height: 1.5; }
 
   .bsc-partners {
@@ -733,7 +733,7 @@ export const SECTIONS_CSS = `
       right: 0;
       top: 86px;
       height: 1px;
-      background: linear-gradient(to right, var(--orange), var(--blue) 60%, var(--line));
+      background: linear-gradient(to right, var(--red-deep), var(--red) 35%, var(--flame) 65%, var(--line));
       transform: scaleX(0);
       transform-origin: left;
       transition: transform 1600ms var(--ease) 200ms;
@@ -796,7 +796,7 @@ export const SECTIONS_CSS = `
     animation: bscFade 600ms ease both;
   }
   .bsc-case img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(0.85); }
-  .bsc-case-shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(4,10,12,0.92) 15%, rgba(4,10,12,0.25) 65%, rgba(4,10,12,0.1)); }
+  .bsc-case-shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(6,13,31,0.94) 15%, rgba(6,13,31,0.3) 65%, rgba(6,13,31,0.1)); }
   .bsc-case.is-center { width: min(560px, 84%); height: 100%; z-index: 2; }
   .bsc-case.is-left, .bsc-case.is-right {
     width: min(300px, 40%);
@@ -873,7 +873,7 @@ export const SECTIONS_CSS = `
     margin-bottom: 14px;
   }
   .bsc-member h3 { margin: 0; font-family: var(--font-display); font-weight: 700; font-stretch: 92%; font-size: 17px; line-height: 1.2; }
-  .bsc-member-role { margin: 0 0 6px; font-size: 10px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--blue); }
+  .bsc-member-role { margin: 0 0 6px; font-size: 10px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--orange); }
 
   /* FAQ */
   @media (min-width: 1000px) { .bsc-faq-wrap { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 72px; } }
