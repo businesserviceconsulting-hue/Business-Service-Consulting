@@ -266,7 +266,6 @@ export default function Rates() {
                 <select className="adm-select" value={sector} onChange={(e) => setSector(e.target.value as Sector)}>
                   <option value="publico">Função pública</option>
                   <option value="mint">MINT / Defesa</option>
-                  <option value="privado">Privado</option>
                 </select>
               </label>
               <label className="adm-field">

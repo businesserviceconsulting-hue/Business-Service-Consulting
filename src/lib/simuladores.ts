@@ -12,7 +12,16 @@
 ========================================================= */
 
 export type BankId = "atlantico" | "absa" | "fcb" | "fdh";
-export type Sector = "publico" | "mint" | "privado";
+export type Sector = "publico" | "mint";
+
+/** Crédito que o novo banco liquida (compra de dívida) */
+export interface Divida {
+  credor?: string;
+  /** Valor para liquidar hoje (capital em dívida) */
+  saldo: number;
+  /** Prestação mensal que hoje é descontada no salário */
+  prestacao: number;
+}
 
 export interface SimInput {
   /** Salário líquido actual (o que recebe, já com todos os descontos) */
@@ -25,6 +34,22 @@ export interface SimInput {
   prazo: number;
   sector: Sector;
   idade?: number;
+  /** Compra de dívida: créditos a liquidar com o novo empréstimo */
+  dividas?: Divida[];
+}
+
+export interface CompraDivida {
+  saldoTotal: number;
+  /** Prestações que deixam de ser descontadas (somadas ao líquido: salário reconstruído) */
+  prestacoesLibertadas: number;
+  liquidoReconstruido: number;
+  /** O que sobra para o cliente depois de liquidar as dívidas */
+  valorFinal: number;
+  /** Montante mínimo para cobrir as dívidas e os custos iniciais */
+  montanteMinimo: number;
+  /** Prestações antigas − prestação nova (positivo = paga menos por mês) */
+  diferencaMensal: number;
+  viavel: boolean;
 }
 
 export interface Encargo {
@@ -64,6 +89,7 @@ export interface SimResult {
   montanteMaximo: number | null;
   notas: string[];
   plano: AmortRow[];
+  compra?: CompraDivida;
 }
 
 /* =========================================================
@@ -256,14 +282,12 @@ export function simularAtlantico(i: SimInput): SimResult {
   const renda = i.liquido;
   const limite = renda < 15000 ? 0.3333 : 0.5;
   const crit = (prest: number) => prest / renda <= limite && renda - prest >= t.rendimentoResidualMinimo;
-  const disponivel = i.sector !== "privado";
 
   return {
     bank: "atlantico",
     nome: "Atlântico",
     produto: "Crédito ao Funcionário Público (Payroll)",
-    disponivel,
-    motivoIndisponivel: disponivel ? undefined : "Exclusivo para funcionários de entidades públicas com protocolo.",
+    disponivel: true,
     prazo,
     prazoAjustado: ajustado,
     taxaAnual: c.taxa,
@@ -496,8 +520,73 @@ export const BANKS: { id: BankId; nome: string; simular: (i: SimInput) => SimRes
   { id: "atlantico", nome: "Atlântico", simular: simularAtlantico },
 ];
 
+/* =========================================================
+   COMPRA DE DÍVIDA
+   Como nas folhas do FDH ("Compra de dívida" / "Depois da compra"),
+   do FCB ("Prestação à liquidar" somada ao líquido) e do ABSA
+   ("Compra de Dívida 1–5" abatidas ao valor líquido):
+   • as prestações das dívidas compradas deixam de ser descontadas,
+     por isso voltam a contar no salário (líquido reconstruído);
+   • o saldo das dívidas é pago pelo banco e sai do valor a receber.
+========================================================= */
+
+export function simularComCompra(simular: (i: SimInput) => SimResult, i: SimInput): SimResult {
+  const dividas = (i.dividas ?? []).filter((d) => d.saldo > 0 || d.prestacao > 0);
+  if (!dividas.length) return simular(i);
+
+  const saldoTotal = dividas.reduce((a, d) => a + Math.max(0, d.saldo), 0);
+  const libertadas = dividas.reduce((a, d) => a + Math.max(0, d.prestacao), 0);
+  const base: SimInput = { ...i, liquido: i.liquido + libertadas, dividas: undefined };
+  const r = simular(base);
+  if (!r.disponivel) return r;
+
+  // Montante mínimo: dívidas + custos iniciais (que também crescem com o montante)
+  let m = saldoTotal;
+  for (let k = 0; k < 6; k++) {
+    const custos = simular({ ...base, montante: Math.max(m, 1) }).totalEncargosIniciais;
+    const next = saldoTotal + custos;
+    if (Math.abs(next - m) < 1) break;
+    m = next;
+  }
+  const montanteMinimo = Math.ceil(m / 500) * 500;
+  const valorFinal = r.valorAReceber - saldoTotal;
+  const cabeNoMaximo = r.montanteMaximo == null || r.montanteMaximo >= montanteMinimo;
+  const viavel = valorFinal >= 0 && cabeNoMaximo;
+
+  const compra: CompraDivida = {
+    saldoTotal,
+    prestacoesLibertadas: libertadas,
+    liquidoReconstruido: base.liquido,
+    valorFinal,
+    montanteMinimo,
+    diferencaMensal: libertadas - r.prestacao,
+    viavel,
+  };
+
+  const out: SimResult = {
+    ...r,
+    compra,
+    notas: [
+      `Compra de dívida: as prestações a liquidar (${Math.round(libertadas).toLocaleString("pt-PT")} MT) voltam a contar no salário, que passa a ${Math.round(base.liquido).toLocaleString("pt-PT")} MT para a análise.`,
+      ...r.notas,
+    ],
+  };
+
+  if (!cabeNoMaximo && r.montanteMaximo != null) {
+    out.dentroCriterios = false;
+    out.criterioTexto =
+      r.montanteMaximo > 0
+        ? `Para liquidar as dívidas precisa de pelo menos ${montanteMinimo.toLocaleString("pt-PT")} MT, acima do que este banco empresta (${r.montanteMaximo.toLocaleString("pt-PT")} MT).`
+        : "Sem capacidade para comprar estas dívidas com os dados indicados.";
+  } else if (valorFinal < 0) {
+    out.dentroCriterios = false;
+    out.criterioTexto = `O montante não chega para liquidar as dívidas: peça pelo menos ${montanteMinimo.toLocaleString("pt-PT")} MT.`;
+  }
+  return out;
+}
+
 export function compararBancos(i: SimInput) {
-  return BANKS.map((b) => b.simular(i));
+  return BANKS.map((b) => simularComCompra(b.simular, i));
 }
 
 export const PRAZOS_SUGERIDOS = [12, 24, 36, 48, 60, 72, 84];
