@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, MapPin, Phone } from "lucide-react";
+import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, MapPin, Phone, X } from "lucide-react";
+import { supabase } from "../../lib/supabase";
 import {
   ABOUT_BANNER,
   ABOUT_PHOTO,
@@ -307,7 +308,39 @@ export function Process() {
    (inspirado no 3.º ecrã da referência)
 ========================================================= */
 
+type CaseItem = { tag: string; title: string; desc: string; image: string };
+
+/* Casos publicados no painel; sem nenhum, ficam os exemplos do código */
+function usePublishedCases() {
+  const [items, setItems] = useState<CaseItem[]>(CASES);
+  useEffect(() => {
+    let alive = true;
+    supabase
+      .from("cases")
+      .select("title, description, tag, image_url")
+      .eq("published", true)
+      .order("created_at", { ascending: false })
+      .limit(12)
+      .then(({ data }) => {
+        if (!alive || !data || data.length === 0) return;
+        setItems(
+          data.map((c, k) => ({
+            tag: c.tag || "Caso",
+            title: c.title,
+            desc: c.description,
+            image: c.image_url || CASES[k % CASES.length].image,
+          }))
+        );
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return items;
+}
+
 export function CasesGallery() {
+  const CASES = usePublishedCases();
   const [i, setI] = useState(0);
   const n = CASES.length;
   const at = (k: number) => CASES[((k % n) + n) % n];
@@ -369,7 +402,7 @@ export function CasesGallery() {
           <div className="bsc-cases-tabs" role="tablist">
             {CASES.map((c, k) => (
               <button
-                key={c.tag}
+                key={k}
                 role="tab"
                 aria-selected={((i % n) + n) % n === k}
                 className={`bsc-pill ${((i % n) + n) % n === k ? "is-active" : ""}`}
@@ -386,8 +419,8 @@ export function CasesGallery() {
               <span>{at(i - 1).tag}</span>
             </button>
             <div className="bsc-hero-dots">
-              {CASES.map((c, k) => (
-                <span key={c.tag} className={`bsc-hero-dot ${((i % n) + n) % n === k ? "is-active is-static" : ""}`} />
+              {CASES.map((_c, k) => (
+                <span key={k} className={`bsc-hero-dot ${((i % n) + n) % n === k ? "is-active is-static" : ""}`} />
               ))}
             </div>
             <button className="bsc-hero-step is-next" onClick={() => setI((v) => v + 1)}>
@@ -900,3 +933,83 @@ export const SECTIONS_CSS = `
   .bsc-faq-a p { margin: 0; padding-bottom: 24px; max-width: 560px; }
   .bsc-faq-item.is-open .bsc-faq-a { grid-template-rows: 1fr; }
 `;
+
+/* =========================================================
+   ARTIGOS — só aparece quando há artigos publicados no painel
+========================================================= */
+
+type Article = { id: string; title: string; excerpt: string | null; content: string; created_at: string };
+
+export function Articles() {
+  const [items, setItems] = useState<Article[]>([]);
+  const [open, setOpen] = useState<Article | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    supabase
+      .from("studies")
+      .select("id, title, excerpt, content, created_at")
+      .eq("published", true)
+      .order("created_at", { ascending: false })
+      .limit(6)
+      .then(({ data }) => alive && data && setItems(data as Article[]));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const k = (e: KeyboardEvent) => e.key === "Escape" && setOpen(null);
+    window.addEventListener("keydown", k);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", k);
+      document.body.style.overflow = "";
+    };
+  }, [open]);
+
+  if (items.length === 0) return null;
+
+  return (
+    <section id="artigos" className="bsc-section">
+      <div className="bsc-container">
+        <div className="bsc-head">
+          <p className="t-eyebrow is-accent">Conhecimento</p>
+          <h2 className="t-heading">
+            Guias e <span className="t-orange">estudos</span>
+          </h2>
+        </div>
+        <div className="bsc-articles">
+          {items.map((a, k) => (
+            <button key={a.id} className="bsc-card bsc-article" onClick={() => setOpen(a)}>
+              <span className="bsc-article-n t-display">{String(k + 1).padStart(2, "0")}</span>
+              <h3>{a.title}</h3>
+              <p>{a.excerpt || a.content.slice(0, 160) + (a.content.length > 160 ? "…" : "")}</p>
+              <span className="bsc-link">
+                <span className="plus">+</span> Ler
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {open && (
+        <div className="bsc-article-modal" onMouseDown={(e) => e.target === e.currentTarget && setOpen(null)}>
+          <article className="bsc-article-sheet" role="dialog" aria-modal="true" aria-label={open.title}>
+            <button className="bsc-article-close" onClick={() => setOpen(null)} aria-label="Fechar">
+              <X size={20} />
+            </button>
+            <p className="t-eyebrow is-accent">
+              {new Date(open.created_at).toLocaleDateString("pt-PT", { day: "numeric", month: "long", year: "numeric" })}
+            </p>
+            <h2 className="t-heading">{open.title}</h2>
+            {open.content.split(/\n\s*\n/).map((para, k) => (
+              <p key={k}>{para}</p>
+            ))}
+          </article>
+        </div>
+      )}
+    </section>
+  );
+}

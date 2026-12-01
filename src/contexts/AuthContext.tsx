@@ -194,7 +194,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<AuthProfile | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
-  const [profileLoading, setProfileLoading] = useState(false);
+  // id do utilizador cujo perfil já foi carregado (evita redirecionar antes de o perfil chegar)
+  const [profileFor, setProfileFor] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   /* -------------------------------------------------------
@@ -237,20 +238,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    setProfileLoading(true);
-
-    fetchProfile(user.id)
+    const uid = user.id;
+    fetchProfile(uid)
       .then((p) => {
         if (mounted) setProfile(p);
       })
       .finally(() => {
-        if (mounted) setProfileLoading(false);
+        if (mounted) setProfileFor(uid);
       });
 
     return () => {
       mounted = false;
     };
-  }, [user]);
+  }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const refreshProfile = useCallback(async () => {
     if (!user) return;
@@ -360,7 +360,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
      VALOR
   ------------------------------------------------------- */
 
-  const loading = authLoading || profileLoading;
+  const loading = authLoading || (!!user && profileFor !== user.id);
 
   const value = useMemo<AuthContextType>(
     () => ({

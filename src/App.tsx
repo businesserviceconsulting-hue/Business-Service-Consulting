@@ -18,8 +18,8 @@ import ProtectedRoute from "./components/ProtectedRoute";
 ========================================================= */
 
 const LandingPageBSC = lazy(() => import("./pages/landing_page_bsc_react"));
-const AdminLogin = lazy(() => import("./components/AdminLogin"));
-const AdminDashboard = lazy(() => import("./components/AdminDashboard"));
+const AdminLogin = lazy(() => import("./admin/Login"));
+const AdminDashboard = lazy(() => import("./admin/AdminLayout"));
 const NoAccess = lazy(() => import("./pages/NoAccess"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
@@ -110,7 +110,7 @@ function buildBootTasks(pathname: string): SplashTask[] {
       weight: 3,
       run: () =>
         isAdmin
-          ? import("./components/AdminLogin")
+          ? import("./admin/Login")
           : import("./pages/landing_page_bsc_react"),
     },
     ...(isAdmin
