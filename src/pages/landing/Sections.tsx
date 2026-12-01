@@ -696,9 +696,10 @@ export const SECTIONS_CSS = `
     position: absolute;
     left: 0;
     top: 0;
-    width: 260px;
+    width: 240px;
     aspect-ratio: 4 / 3;
-    margin: -110px 0 0 30px;
+    /* Acima e à direita do cursor, para não tapar a linha activa */
+    margin: -206px 0 0 28px;
     border-radius: 16px;
     overflow: hidden;
     pointer-events: none;
@@ -737,7 +738,7 @@ export const SECTIONS_CSS = `
       transform-origin: left;
       transition: transform 1600ms var(--ease) 200ms;
     }
-    .bsc-process.is-in::before { transform: scaleX(1); }
+    .bsc-process[data-revealed]::before { transform: scaleX(1); }
   }
   .bsc-process li { position: relative; }
   .bsc-process-n { font-size: clamp(52px, 5vw, 72px); color: var(--watermark); display: block; line-height: 1; -webkit-text-stroke: 1px var(--line-strong); }
@@ -756,7 +757,7 @@ export const SECTIONS_CSS = `
   .bsc-process li:hover .bsc-process-dot { background: var(--orange); }
   .bsc-process h3 { font-family: var(--font-display); font-weight: 750; font-stretch: 88%; font-size: 17px; text-transform: uppercase; margin: 0 0 8px; }
   .bsc-process li { opacity: 0; transform: translateY(16px); transition: opacity 700ms ease, transform 800ms var(--ease); transition-delay: calc(var(--i) * 120ms + 200ms); }
-  .bsc-process.is-in li { opacity: 1; transform: none; }
+  .bsc-process[data-revealed] li { opacity: 1; transform: none; }
   .bsc-process[data-reveal] { opacity: 1; transform: none; filter: none; }
 
   /* Casos — galeria */

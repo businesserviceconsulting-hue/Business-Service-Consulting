@@ -28,21 +28,22 @@ export function useTheme() {
 
 /*
   Revelação ao fazer scroll: qualquer elemento com [data-reveal] recebe
-  a classe .is-in quando entra no ecrã. Use style={{"--rd": "120ms"}}
+  o atributo data-revealed quando entra no ecrã (um atributo e não uma
+  classe, para o React não o apagar ao actualizar as classes do elemento). Use style={{"--rd": "120ms"}}
   para escalonar.
 */
 export function useRevealOnScroll() {
   useEffect(() => {
     const els = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"));
     if (!("IntersectionObserver" in window)) {
-      els.forEach((el) => el.classList.add("is-in"));
+      els.forEach((el) => el.setAttribute("data-revealed", ""));
       return;
     }
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            entry.target.classList.add("is-in");
+            entry.target.setAttribute("data-revealed", "");
             io.unobserve(entry.target);
           }
         });

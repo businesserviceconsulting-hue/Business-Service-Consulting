@@ -277,7 +277,7 @@
     filter 900ms var(--ease);
   transition-delay: var(--rd, 0ms);
 }
-[data-reveal].is-in { opacity: 1; transform: none; filter: none; }
+[data-reveal][data-revealed] { opacity: 1; transform: none; filter: none; }
 
 /* Linhas que sobem de dentro de uma máscara */
 .bsc-mask-line { display: block; overflow: hidden; padding: 0.16em 0 0.04em; margin-top: -0.16em; }
@@ -287,8 +287,8 @@
   transition: transform 1000ms var(--ease);
   transition-delay: var(--ld, 0ms);
 }
-.is-in .bsc-mask-line > span,
-.bsc-mask-line.is-in > span { transform: none; }
+[data-revealed] .bsc-mask-line > span,
+.bsc-mask-line[data-revealed] > span { transform: none; }
 
 /* ---------- Animações ---------- */
 @keyframes bscFadeUp {
