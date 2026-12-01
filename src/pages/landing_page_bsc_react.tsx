@@ -6,6 +6,7 @@ import { HERO_CSS, Hero } from "./landing/Hero";
 import {
   About,
   CasesGallery,
+  Articles,
   Faq,
   Process,
   Resolve,
@@ -38,7 +39,7 @@ export default function LandingPageBSC() {
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [modal, setModal] = useState<Service | null>(null);
-  const [requested, setRequested] = useState<{ service: string; message?: string } | null>(null);
+  const [requested, setRequested] = useState<SimRequest | { service: string; message?: string } | null>(null);
 
   const request = useCallback((s: Service) => {
     setModal(null);
@@ -78,6 +79,7 @@ export default function LandingPageBSC() {
           <Simulator onRequest={requestFromSim} />
           <Process />
           <CasesGallery />
+          <Articles />
           <WhyBSC />
           <Team />
           <Faq />

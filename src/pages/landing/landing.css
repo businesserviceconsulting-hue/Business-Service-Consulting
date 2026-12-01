@@ -404,3 +404,22 @@ html { scroll-behavior: smooth; }
 .bsc-fire .bsc-btn--solid:hover { background: var(--navy-2); filter: none; }
 .bsc-fire .bsc-chevron { color: rgba(255, 255, 255, 0.6); }
 .bsc-fire .bsc-chevron:hover { color: #fff; }
+
+/* ---------- Artigos (painel → site) ---------- */
+.bsc-articles { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 36px; }
+.bsc-article { position: relative; display: grid; gap: 12px; align-content: start; text-align: left; padding: 26px 24px 22px; min-height: 230px; overflow: hidden; }
+.bsc-article:hover { transform: translateY(-3px); }
+.bsc-article-n { position: absolute; right: 16px; top: 6px; font-size: 64px; color: var(--watermark); pointer-events: none; }
+.bsc-article h3 { margin: 0; font-size: 18px; font-weight: 800; line-height: 1.25; max-width: 90%; }
+.bsc-article p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+.bsc-article .bsc-link { margin-top: auto; }
+.bsc-article-modal { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 20px; background: rgba(3, 8, 20, 0.7); backdrop-filter: blur(6px); animation: bscFadeUp 300ms var(--ease) both; }
+.bsc-article-sheet { position: relative; width: min(720px, 100%); max-height: calc(100vh - 40px); overflow-y: auto; padding: clamp(28px, 4vw, 48px); border-radius: var(--radius-lg); background: var(--bg-2); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.bsc-article-sheet .t-heading { margin: 12px 0 22px; font-size: clamp(26px, 3.4vw, 40px); }
+.bsc-article-sheet > p:not(.t-eyebrow) { margin: 0 0 16px; font-size: 15.5px; line-height: 1.75; color: var(--muted); white-space: pre-line; }
+.bsc-article-close { position: absolute; top: 16px; right: 16px; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: var(--muted); border: 1px solid var(--line); }
+.bsc-article-close:hover { color: var(--text); border-color: var(--line-strong); }
+
+/* Ligação discreta para a equipa */
+.bsc-footer-staff { color: inherit; opacity: 0.55; transition: opacity 250ms ease, color 250ms ease; }
+.bsc-footer-staff:hover { opacity: 1; color: var(--orange); }

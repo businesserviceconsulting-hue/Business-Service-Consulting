@@ -16,10 +16,11 @@ export function Contact({
   request,
   onServiceUsed,
 }: {
-  request: { service: string; message?: string } | null;
+  request: { service: string; message?: string; bank?: string; simulation?: Record<string, unknown> } | null;
   onServiceUsed: () => void;
 }) {
   const [form, setForm] = useState<Form>(EMPTY);
+  const [sim, setSim] = useState<{ bank?: string; simulation?: Record<string, unknown> } | null>(null);
   const [status, setStatus] = useState<{ loading: boolean; ok: string | null; err: string | null }>({
     loading: false,
     ok: null,
@@ -30,6 +31,7 @@ export function Contact({
   useEffect(() => {
     if (request) {
       setForm((f) => ({ ...f, service: request.service, message: request.message ?? f.message }));
+      setSim(request.simulation ? { bank: request.bank, simulation: request.simulation } : null);
       onServiceUsed();
     }
   }, [request, onServiceUsed]);
@@ -63,9 +65,11 @@ export function Contact({
         email: form.email.trim() || null,
         need: form.service,
         message: form.message.trim() || null,
-        source: "landing_bsc",
+        source: sim ? "simulador" : "landing_bsc",
+        ...(sim ? { bank: sim.bank ?? null, simulation: sim.simulation ?? null } : {}),
       });
       if (error) throw error;
+      setSim(null);
       setStatus({ loading: false, ok: "Recebemos o seu pedido. Entraremos em contacto brevemente.", err: null });
       setForm(EMPTY);
     } catch (error) {
@@ -264,7 +268,9 @@ export function Footer() {
           <span>
             © {new Date().getFullYear()} BSC — Business Services &amp; Consulting
           </span>
-          <span>{CONTACTS.city}</span>
+          <span>
+            {CONTACTS.city} · <a href="/admin/login" className="bsc-footer-staff">Área da equipa</a>
+          </span>
         </div>
       </div>
     </footer>

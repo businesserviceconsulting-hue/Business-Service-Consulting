@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Calculator, Download, Info, X } from "lucide-react";
-import { compararBancos, type SimInput, type SimResult, type Sector } from "../../lib/simuladores";
+import { aplicarTaxas, compararBancos, type SimInput, type SimResult, type Sector } from "../../lib/simuladores";
+import { supabase } from "../../lib/supabase";
 
 /* =========================================================
    SIMULADOR DE CRÉDITO — o cliente compara os bancos parceiros
@@ -15,6 +16,8 @@ const group = (n: number) => (n ? n.toLocaleString("pt-PT") : "");
 export interface SimRequest {
   service: string;
   message: string;
+  bank?: string;
+  simulation?: Record<string, unknown>;
 }
 
 const SECTORS: { id: Sector; label: string }[] = [
@@ -62,9 +65,26 @@ export function Simulator({ onRequest }: { onRequest: (r: SimRequest) => void })
   const [idade, setIdade] = useState(0);
   const [ordem, setOrdem] = useState<"prestacao" | "receber">("prestacao");
   const [detalhe, setDetalhe] = useState<SimResult | null>(null);
+  const [ratesVersion, setRatesVersion] = useState(0);
+
+  /* Taxas actualizadas no painel (se falhar, ficam as de fábrica) */
+  useEffect(() => {
+    let alive = true;
+    supabase
+      .from("simulator_rates")
+      .select("bank, config, active")
+      .then(({ data }) => {
+        if (!alive || !data?.length) return;
+        aplicarTaxas(data.filter((r) => r.active !== false));
+        setRatesVersion((v) => v + 1);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const input: SimInput = { liquido, bruto: bruto || undefined, outrasPrestacoes: outras, montante, prazo, sector, idade: idade || undefined };
-  const results = useMemo(() => compararBancos(input), [liquido, bruto, outras, montante, prazo, sector, idade]); // eslint-disable-line react-hooks/exhaustive-deps
+  const results = useMemo(() => compararBancos(input), [liquido, bruto, outras, montante, prazo, sector, idade, ratesVersion]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const ordenados = useMemo(() => {
     // Dentro dos critérios → sujeito a análise → fora → indisponível
@@ -85,6 +105,22 @@ export function Simulator({ onRequest }: { onRequest: (r: SimRequest) => void })
   const pedir = (r: SimResult) =>
     onRequest({
       service: "Intermediação de Crédito Bancário",
+      bank: r.bank,
+      simulation: {
+        banco: r.nome,
+        produto: r.produto,
+        montante,
+        prazo: r.prazo,
+        taxaAnual: r.taxaAnual,
+        prestacao: Math.round(r.prestacao * 100) / 100,
+        valorAReceber: Math.round(r.valorAReceber * 100) / 100,
+        taxaEsforco: r.taxaEsforco == null ? null : Math.round(r.taxaEsforco * 10000) / 10000,
+        dentroCriterios: r.dentroCriterios,
+        liquido,
+        bruto: bruto || null,
+        outrasPrestacoes: outras,
+        sector,
+      },
       message:
         `Simulação no site — ${r.nome} (${r.produto})\n` +
         `Montante: ${fmt(montante, 0)} · Prazo: ${r.prazo} meses · Prestação estimada: ${fmt(r.prestacao)}\n` +

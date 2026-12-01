@@ -115,6 +115,61 @@ export const TAXAS = {
   },
 };
 
+/* Valores de fábrica (das folhas de cálculo), para repor no painel */
+export const TAXAS_ORIGINAIS: typeof TAXAS = JSON.parse(JSON.stringify(TAXAS));
+
+/** Volta aos valores de fábrica (usado no painel para pré-visualizar alterações) */
+export function reporTaxas() {
+  const orig = JSON.parse(JSON.stringify(TAXAS_ORIGINAIS)) as typeof TAXAS;
+  (Object.keys(TAXAS) as (keyof typeof TAXAS)[]).forEach((k) => {
+    Object.assign(TAXAS[k], orig[k]);
+  });
+}
+
+/**
+ * Aplica as taxas guardadas no painel (tabela simulator_rates).
+ * Só substitui campos conhecidos e com o tipo certo; o resto mantém o valor de fábrica.
+ */
+export function aplicarTaxas(rows: { bank: string; config: Record<string, unknown> }[]) {
+  for (const row of rows) {
+    const alvo = (TAXAS as Record<string, Record<string, unknown>>)[row.bank];
+    if (!alvo || !row.config || typeof row.config !== "object") continue;
+    for (const [k, v] of Object.entries(row.config)) {
+      if (!(k in alvo)) continue;
+      const atual = alvo[k];
+      const okTipo =
+        (typeof atual === "number" && typeof v === "number" && Number.isFinite(v)) ||
+        (typeof atual === "string" && typeof v === "string") ||
+        (atual === null && (v === null || typeof v === "number")) ||
+        (k === "dsrMax" && (v === null || typeof v === "number")) ||
+        (Array.isArray(atual) && Array.isArray(v) && v.length > 0) ||
+        (typeof atual === "object" && atual !== null && !Array.isArray(atual) && typeof v === "object" && v !== null && !Array.isArray(v) && Object.keys(v).length > 0);
+      if (!okTipo) continue;
+      if (typeof atual === "object" && atual !== null && !Array.isArray(atual) && !Array.isArray(v)) {
+        // tabela de taxas por prazo: chaves numéricas → número
+        const limpo: Record<number, number> = {};
+        for (const [pz, tx] of Object.entries(v as Record<string, unknown>)) {
+          const n = Number(pz);
+          if (Number.isFinite(n) && n > 0 && typeof tx === "number" && tx > 0 && tx < 2) limpo[n] = tx;
+        }
+        if (Object.keys(limpo).length) alvo[k] = limpo;
+      } else if (Array.isArray(v)) {
+        // escalões de seguro: [{ ate, taxa }] ordenados por prazo
+        const limpo = (v as unknown[])
+          .filter((x): x is { ate: number; taxa: number } => {
+            const o = x as { ate?: unknown; taxa?: unknown };
+            return !!o && typeof o.ate === "number" && o.ate > 0 && typeof o.taxa === "number" && o.taxa >= 0 && o.taxa < 1;
+          })
+          .map((x) => ({ ate: x.ate, taxa: x.taxa }))
+          .sort((a, b) => a.ate - b.ate);
+        if (limpo.length) alvo[k] = limpo;
+      } else {
+        alvo[k] = v;
+      }
+    }
+  }
+}
+
 /* =========================================================
    FUNÇÕES FINANCEIRAS (equivalentes às do Excel)
 ========================================================= */
