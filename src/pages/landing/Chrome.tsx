@@ -410,7 +410,7 @@ export const CHROME_CSS = `
     text-align: left;
   }
   .bsc-menu-n { font-size: 11px; font-weight: 700; letter-spacing: 0.2em; color: var(--subtle); width: 26px; }
-  .bsc-menu-label { font-size: clamp(34px, 6vw, 56px); transition: color 300ms ease, transform 500ms var(--ease); }
+  .bsc-menu-label { font-size: clamp(28px, 4.8vw, 44px); transition: color 300ms ease, transform 500ms var(--ease); }
   .bsc-menu-arrow { margin-left: auto; color: var(--orange); opacity: 0; transform: translateX(-10px); transition: all 400ms var(--ease); }
   .bsc-menu-list button:hover .bsc-menu-label { color: var(--orange); transform: translateX(6px); }
   .bsc-menu-list button:hover .bsc-menu-arrow { opacity: 1; transform: none; }

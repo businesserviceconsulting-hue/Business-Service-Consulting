@@ -309,8 +309,8 @@ export const HERO_CSS = `
   @media (min-width: 900px) { .bsc-hero-content { justify-content: center; } }
   .bsc-hero-copy { max-width: 720px; }
   .bsc-hero-eyebrow { margin-bottom: 18px; opacity: 0; }
-  .bsc-hero-title { font-size: clamp(40px, 6vw, 88px); margin: 0; }
-  @media (max-width: 480px) { .bsc-hero-title { font-size: 9.6vw; } }
+  .bsc-hero-title { font-size: clamp(34px, 4.8vw, 70px); margin: 0; }
+  @media (max-width: 480px) { .bsc-hero-title { font-size: 8.4vw; } }
   .bsc-hero-line { display: block; overflow: hidden; padding: 0.16em 0 0.03em; margin-top: -0.16em; }
   .bsc-hero-line > span { display: block; transform: translateY(105%); }
   .bsc-hero-desc { max-width: 440px; margin-top: 22px; opacity: 0; }
@@ -319,7 +319,7 @@ export const HERO_CSS = `
     font-family: var(--font-display);
     font-weight: 750;
     font-stretch: 90%;
-    font-size: clamp(18px, 1.8vw, 24px);
+    font-size: clamp(16px, 1.5vw, 20px);
     letter-spacing: 0.01em;
   }
   .bsc-hero-actions { margin-top: 26px; display: flex; flex-wrap: wrap; align-items: center; gap: 22px; opacity: 0; }
