@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Calculator, Download, Info, Plus, Trash2, X } from "lucide-react";
-import { aplicarTaxas, compararBancos, type Divida, type SimInput, type SimResult, type Sector } from "../../lib/simuladores";
+import { aplicarTaxas, compararBancos, type Divida, type SimInput, type SimResult } from "../../lib/simuladores";
 import { supabase } from "../../lib/supabase";
 
 /* =========================================================
@@ -19,11 +19,6 @@ export interface SimRequest {
   bank?: string;
   simulation?: Record<string, unknown>;
 }
-
-const SECTORS: { id: Sector; label: string }[] = [
-  { id: "publico", label: "Função pública" },
-  { id: "mint", label: "Ministério do Interior" },
-];
 
 type Modo = "novo" | "compra";
 const MAX_DIVIDAS = 5;
@@ -58,7 +53,6 @@ function MoneyField({
 }
 
 export function Simulator({ onRequest }: { onRequest: (r: SimRequest) => void }) {
-  const [sector, setSector] = useState<Sector>("publico");
   const [liquido, setLiquido] = useState(25000);
   const [bruto, setBruto] = useState(0);
   const [outras, setOutras] = useState(0);
@@ -95,11 +89,10 @@ export function Simulator({ onRequest }: { onRequest: (r: SimRequest) => void })
     outrasPrestacoes: outras,
     montante,
     prazo,
-    sector,
     idade: idade || undefined,
     dividas: compra ? dividas : undefined,
   };
-  const results = useMemo(() => compararBancos(input), [liquido, bruto, outras, montante, prazo, sector, idade, ratesVersion, compra, dividas]); // eslint-disable-line react-hooks/exhaustive-deps
+  const results = useMemo(() => compararBancos(input), [liquido, bruto, outras, montante, prazo, idade, ratesVersion, compra, dividas]); // eslint-disable-line react-hooks/exhaustive-deps
   const saldoDividas = compra ? dividas.reduce((a, d) => a + d.saldo, 0) : 0;
   const receberFinal = (r: SimResult) => r.compra?.valorFinal ?? r.valorAReceber;
 
@@ -136,7 +129,6 @@ export function Simulator({ onRequest }: { onRequest: (r: SimRequest) => void })
         liquido,
         bruto: bruto || null,
         outrasPrestacoes: outras,
-        sector,
         ...(r.compra
           ? {
               tipo: "compra_divida",
@@ -153,7 +145,7 @@ export function Simulator({ onRequest }: { onRequest: (r: SimRequest) => void })
         (r.compra
           ? `Dívidas a liquidar: ${fmt(r.compra.saldoTotal, 0)} (prestações actuais ${fmt(r.compra.prestacoesLibertadas, 0)}/mês) · Fica para o cliente: ${fmt(r.compra.valorFinal, 0)}\n`
           : "") +
-        `Salário líquido: ${fmt(liquido, 0)}${outras ? ` · Outras prestações: ${fmt(outras, 0)}` : ""} · ${SECTORS.find((s) => s.id === sector)?.label}`,
+        `Salário líquido: ${fmt(liquido, 0)}${outras ? ` · Outras prestações: ${fmt(outras, 0)}` : ""}`,
     });
 
   return (
@@ -199,24 +191,6 @@ export function Simulator({ onRequest }: { onRequest: (r: SimRequest) => void })
                 >
                   Compra de dívida
                 </button>
-              </div>
-            </div>
-
-            <div className="bsc-field">
-              <span>Onde trabalha?</span>
-              <div className="bsc-seg" role="radiogroup" aria-label="Sector">
-                {SECTORS.map((s) => (
-                  <button
-                    type="button"
-                    key={s.id}
-                    role="radio"
-                    aria-checked={sector === s.id}
-                    className={sector === s.id ? "is-active" : ""}
-                    onClick={() => setSector(s.id)}
-                  >
-                    {s.label}
-                  </button>
-                ))}
               </div>
             </div>
 

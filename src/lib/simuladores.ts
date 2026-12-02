@@ -12,7 +12,6 @@
 ========================================================= */
 
 export type BankId = "atlantico" | "absa" | "fcb" | "fdh";
-export type Sector = "publico" | "mint";
 
 /** Crédito que o novo banco liquida (compra de dívida) */
 export interface Divida {
@@ -32,7 +31,6 @@ export interface SimInput {
   outrasPrestacoes: number;
   montante: number;
   prazo: number;
-  sector: Sector;
   idade?: number;
   /** Compra de dívida: créditos a liquidar com o novo empréstimo */
   dividas?: Divida[];
@@ -478,14 +476,12 @@ export function simularFdh(i: SimInput): SimResult {
   const esforco = reconstruido > 0 ? (c.prestacao + i.outrasPrestacoes) / reconstruido : null;
   const crit = (m: number) => (fdhCalc(m, prazo).prestacao + i.outrasPrestacoes) / reconstruido <= t.esforcoMax;
   const encargos = c.seguro + c.preparo + c.desembolso + c.selo;
-  const disponivel = i.sector !== "mint";
 
   return {
     bank: "fdh",
     nome: "FDH",
     produto: "Crédito Retalho",
-    disponivel,
-    motivoIndisponivel: disponivel ? undefined : "O FDH não financia clientes do Ministério do Interior.",
+    disponivel: true,
     prazo,
     prazoAjustado: ajustado,
     taxaAnual: c.r,
@@ -504,7 +500,7 @@ export function simularFdh(i: SimInput): SimResult {
     dentroCriterios: esforco == null ? false : esforco <= t.esforcoMax,
     criterioTexto: "Taxa de esforço até 50% do salário (incluindo outras prestações)",
     montanteMaximo: reconstruido > 0 ? procurarMaximo(crit) : 0,
-    notas: ["Imposto de selo sobre os juros incluído na prestação."],
+    notas: ["Imposto de selo sobre os juros incluído na prestação.", "O FDH não financia funcionários do Ministério do Interior."],
     plano: planoFrances(c.r / 12, prazo, i.montante, () => c.seloJuros),
   };
 }

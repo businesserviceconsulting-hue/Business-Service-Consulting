@@ -8,7 +8,6 @@ import {
   aplicarTaxas,
   reporTaxas,
   type BankId,
-  type Sector,
 } from "../lib/simuladores";
 import { BANK_NAMES, PageHead, Toast, fmtDate, fmtMT, fmtPct } from "./shared";
 
@@ -70,7 +69,6 @@ export default function Rates() {
   const [liquido, setLiquido] = useState(25000);
   const [montante, setMontante] = useState(150000);
   const [prazo, setPrazo] = useState(48);
-  const [sector, setSector] = useState<Sector>("publico");
 
   useEffect(() => {
     supabase
@@ -100,9 +98,9 @@ export default function Rates() {
     if (!drafts) return null;
     reporTaxas();
     aplicarTaxas(ORDER.map((b) => ({ bank: b, config: drafts[b] })));
-    const sim = BANKS.find((b) => b.id === bank)!.simular({ liquido, outrasPrestacoes: 0, montante, prazo, sector });
+    const sim = BANKS.find((b) => b.id === bank)!.simular({ liquido, outrasPrestacoes: 0, montante, prazo });
     return sim;
-  }, [drafts, bank, liquido, montante, prazo, sector]);
+  }, [drafts, bank, liquido, montante, prazo]);
 
   const save = async () => {
     if (!draft) return;
@@ -260,13 +258,6 @@ export default function Rates() {
               <label className="adm-field">
                 <span>Salário líquido</span>
                 <input className="adm-input" type="number" min={0} step={500} value={liquido} onChange={(e) => setLiquido(Number(e.target.value) || 0)} />
-              </label>
-              <label className="adm-field">
-                <span>Sector</span>
-                <select className="adm-select" value={sector} onChange={(e) => setSector(e.target.value as Sector)}>
-                  <option value="publico">Função pública</option>
-                  <option value="mint">MINT / Defesa</option>
-                </select>
               </label>
               <label className="adm-field">
                 <span>Montante</span>
