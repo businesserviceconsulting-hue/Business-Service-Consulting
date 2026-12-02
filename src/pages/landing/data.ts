@@ -182,7 +182,7 @@ export const LEADER = {
 
 export const TEAM = [
   { name: "Ertnia Joaquim Sitoe", role: "Assistente", desc: "Apoio operacional e acompanhamento de processos." },
-  { name: "Palmira Hele", role: "Secretária", desc: "Organização documental e atendimento ao cliente." },
+  { name: "Lídia Juvenal Muiambo", role: "Secretária", desc: "Organização documental e atendimento ao cliente." },
   { name: "Custodio Massinga Junior", role: "Designer Gráfico", desc: "Comunicação visual, branding e materiais de campanha." },
   { name: "Célio da Conceição", role: "Consultor Ambiental", desc: "Consultoria técnica em projectos agrários e ambientais." },
 ];
