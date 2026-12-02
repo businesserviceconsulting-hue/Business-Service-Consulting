@@ -524,11 +524,14 @@ export const BANKS: { id: BankId; nome: string; simular: (i: SimInput) => SimRes
    COMPRA DE DÍVIDA
    Como nas folhas do FDH ("Compra de dívida" / "Depois da compra"),
    do FCB ("Prestação à liquidar" somada ao líquido) e do ABSA
-   ("Compra de Dívida 1–5" abatidas ao valor líquido):
+   ("Compra de Dívida 1–5" abatidas ao valor líquido). O Atlântico não faz compra de dívida.
    • as prestações das dívidas compradas deixam de ser descontadas,
      por isso voltam a contar no salário (líquido reconstruído);
    • o saldo das dívidas é pago pelo banco e sai do valor a receber.
 ========================================================= */
+
+/** Bancos que aceitam compra de dívida (o Atlântico não faz) */
+export const BANCOS_COM_COMPRA: BankId[] = ["fdh", "fcb", "absa"];
 
 export function simularComCompra(simular: (i: SimInput) => SimResult, i: SimInput): SimResult {
   const dividas = (i.dividas ?? []).filter((d) => d.saldo > 0 || d.prestacao > 0);
@@ -539,6 +542,14 @@ export function simularComCompra(simular: (i: SimInput) => SimResult, i: SimInpu
   const base: SimInput = { ...i, liquido: i.liquido + libertadas, dividas: undefined };
   const r = simular(base);
   if (!r.disponivel) return r;
+  if (!BANCOS_COM_COMPRA.includes(r.bank)) {
+    return {
+      ...r,
+      disponivel: false,
+      dentroCriterios: false,
+      motivoIndisponivel: `O ${r.nome} não faz compra de dívida. Pode simular aqui um crédito novo.`,
+    };
+  }
 
   // Montante mínimo: dívidas + custos iniciais (que também crescem com o montante)
   let m = saldoTotal;

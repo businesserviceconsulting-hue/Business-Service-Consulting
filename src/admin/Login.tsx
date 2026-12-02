@@ -27,7 +27,8 @@ export default function AdminLogin() {
   const [err, setErr] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   // Link "esqueci-me da palavra-passe": o Supabase devolve o utilizador aqui com uma sessão de recuperação
-  const [recovery, setRecovery] = useState(() => window.location.hash.includes("type=recovery"));
+  // Também serve para o convite (Supabase → "Invite user"): a pessoa define aqui a primeira palavra-passe
+  const [recovery, setRecovery] = useState(() => /type=(recovery|invite)/.test(window.location.hash));
   const [newPass, setNewPass] = useState("");
 
   useEffect(() => {
@@ -114,8 +115,8 @@ export default function AdminLogin() {
           {recovery ? (
             <form className="adm-login-card adm-enter" onSubmit={saveNewPass} noValidate>
               <div>
-                <p className="t-eyebrow is-accent" style={{ margin: 0 }}>Recuperação</p>
-                <h2>Nova palavra-passe</h2>
+                <p className="t-eyebrow is-accent" style={{ margin: 0 }}>Acesso</p>
+                <h2>Definir palavra-passe</h2>
                 <p className="t-small" style={{ margin: 0 }}>Escolha uma palavra-passe com pelo menos 10 caracteres.</p>
               </div>
               <label className="adm-field">
