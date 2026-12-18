@@ -101,7 +101,7 @@ export function Hero({
         touch.current = null;
       }}
     >
-      <div className="bsc-container">
+      <div className="bsc-hero-bleed">
         <div className="bsc-panel bsc-fire bsc-noise bsc-hero-panel">
           {/* Imagens (cruzam-se) */}
           <div className="bsc-hero-media" aria-hidden="true">
@@ -218,12 +218,30 @@ export function Hero({
 }
 
 export const HERO_CSS = `
-  .bsc-hero { padding-top: calc(var(--header-h) + 8px); padding-bottom: 28px; }
+  .bsc-hero {
+    --hero-orange: #ff4a1c;
+    /* Margem do texto = margem do contentor do resto da página */
+    --hero-inset: max(var(--gutter), calc((100% - var(--container)) / 2));
+    --hero-text-x: var(--hero-inset);
+    padding-top: calc(var(--header-h) + 8px);
+    padding-bottom: 28px;
+  }
+  /* Bloco a toda a largura: sem margens laterais, cantos nem moldura */
+  .bsc-hero-bleed { width: 100%; }
+  /* Com setas laterais (>= 900px) o texto guarda espaço para elas */
+  @media (min-width: 900px) { .bsc-hero { --hero-text-x: max(var(--hero-inset), 76px); } }
   .bsc-hero-panel {
     min-height: clamp(600px, calc(100svh - var(--header-h) - 36px), 860px);
     display: flex;
     flex-direction: column;
   }
+  .bsc-panel.bsc-fire.bsc-hero-panel {
+    border-radius: 0;
+    border: 0;
+    box-shadow: none;
+    background: var(--hero-orange);
+  }
+  .bsc-panel.bsc-fire.bsc-hero-panel::before { opacity: 0.45; }
 
   /* Imagens */
   .bsc-hero-media { position: absolute; inset: 0; z-index: -1; }
@@ -271,20 +289,27 @@ export const HERO_CSS = `
   .bsc-fire .bsc-hero-dot { background: rgba(255,255,255,0.25); }
   .bsc-fire .bsc-hero-dot.is-active { background: rgba(255,255,255,0.25); }
   .bsc-fire .bsc-hero-step svg { color: #fff; }
-  .bsc-fire .bsc-hero-bar { background: rgba(20, 0, 0, 0.28); }
+  .bsc-fire .bsc-hero-bar { background: rgba(70, 8, 0, 0.22); }
+  /* Overlay laranja #ff4a1c sobre a imagem */
   .bsc-fire .bsc-hero-shade {
     background:
-      linear-gradient(to right, rgba(30, 0, 0, 0.78) 0%, rgba(30, 0, 0, 0.38) 38%, rgba(30, 0, 0, 0) 68%),
-      linear-gradient(to top, rgba(30, 0, 0, 0.45) 0%, rgba(30, 0, 0, 0) 40%);
+      linear-gradient(to right, var(--hero-orange) 0%, rgba(255, 74, 28, 0.82) 34%, rgba(255, 74, 28, 0.35) 62%, rgba(255, 74, 28, 0.12) 100%),
+      linear-gradient(to top, rgba(255, 74, 28, 0.7) 0%, rgba(255, 74, 28, 0) 40%);
   }
   @media (max-width: 899px) {
-    .bsc-fire .bsc-hero-shade { background: linear-gradient(to top, rgba(30,0,0,0.85) 20%, rgba(30,0,0,0.45) 60%, rgba(30,0,0,0.15) 100%); }
+    .bsc-fire .bsc-hero-shade { background: linear-gradient(to top, var(--hero-orange) 22%, rgba(255, 74, 28, 0.78) 58%, rgba(255, 74, 28, 0.4) 100%); }
   }
+  /* Legibilidade sobre o laranja: texto branco pleno e acento em azul-marinho */
+  .bsc-hero-panel.bsc-fire { --muted: rgba(255, 255, 255, 0.95); --subtle: rgba(255, 255, 255, 0.85); --watermark: rgba(255, 255, 255, 0.12); }
+  .bsc-hero-panel .bsc-hero-title .t-orange { color: var(--navy); }
+  .bsc-hero-panel .t-eyebrow.is-accent { color: #fff; }
+  .bsc-hero-panel .bsc-link .plus { color: var(--navy); }
+  .bsc-hero-panel .bsc-hero-desc, .bsc-hero-panel .bsc-hero-meta { text-shadow: 0 1px 12px rgba(110, 20, 0, 0.25); }
 
   /* Número gigante */
   .bsc-hero-mark-wrap {
     position: absolute;
-    left: clamp(12px, 6vw, 90px);
+    left: var(--hero-text-x);
     top: 50%;
     margin-top: -0.55em;
     font-size: clamp(220px, 34vw, 520px);
@@ -308,8 +333,8 @@ export const HERO_CSS = `
 
   /* Setas */
   .bsc-hero-arrow { position: absolute; top: 50%; translate: 0 -50%; z-index: 3; display: none; }
-  .bsc-hero-arrow.is-left { left: 8px; }
-  .bsc-hero-arrow.is-right { right: 8px; }
+  .bsc-hero-arrow.is-left { left: max(12px, calc(var(--hero-text-x) - 64px)); }
+  .bsc-hero-arrow.is-right { right: max(12px, calc(var(--hero-text-x) - 64px)); }
   @media (min-width: 900px) { .bsc-hero-arrow { display: grid; } }
 
   /* Conteúdo */
@@ -320,7 +345,7 @@ export const HERO_CSS = `
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    padding: clamp(28px, 4vw, 56px) clamp(24px, 6vw, 96px) 24px;
+    padding: clamp(28px, 4vw, 56px) var(--hero-text-x) 24px;
   }
   @media (min-width: 900px) { .bsc-hero-content { justify-content: center; } }
   .bsc-hero-copy { max-width: 720px; }
@@ -364,7 +389,7 @@ export const HERO_CSS = `
     align-items: center;
     gap: 16px;
     min-height: 64px;
-    padding-inline: clamp(12px, 3vw, 28px);
+    padding-inline: var(--hero-text-x);
     border-top: 1px solid var(--line);
     background: color-mix(in srgb, var(--panel-2) 70%, transparent);
     backdrop-filter: blur(10px);
