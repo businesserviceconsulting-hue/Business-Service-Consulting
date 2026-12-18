@@ -300,10 +300,10 @@ export const HERO_CSS = `
     .bsc-fire .bsc-hero-shade { background: linear-gradient(to top, var(--hero-orange) 22%, rgba(255, 74, 28, 0.78) 58%, rgba(255, 74, 28, 0.4) 100%); }
   }
   /* Legibilidade sobre o laranja: texto branco pleno e acento em azul-marinho */
-  .bsc-hero-panel.bsc-fire { --muted: rgba(255, 255, 255, 0.95); --subtle: rgba(255, 255, 255, 0.85); --watermark: rgba(255, 255, 255, 0.12); }
-  .bsc-hero-panel .bsc-hero-title .t-orange { color: var(--navy); }
-  .bsc-hero-panel .t-eyebrow.is-accent { color: #fff; }
-  .bsc-hero-panel .bsc-link .plus { color: var(--navy); }
+  .bsc-panel.bsc-fire.bsc-hero-panel { --muted: rgba(255, 255, 255, 0.95); --subtle: rgba(255, 255, 255, 0.85); --watermark: rgba(255, 255, 255, 0.12); }
+  .bsc-fire.bsc-hero-panel .bsc-hero-title .t-orange { color: var(--navy); }
+  .bsc-fire.bsc-hero-panel .t-eyebrow.is-accent { color: #fff; }
+  .bsc-fire.bsc-hero-panel .bsc-link .plus { color: var(--navy); }
   .bsc-hero-panel .bsc-hero-desc, .bsc-hero-panel .bsc-hero-meta { text-shadow: 0 1px 12px rgba(110, 20, 0, 0.25); }
 
   /* Número gigante */
