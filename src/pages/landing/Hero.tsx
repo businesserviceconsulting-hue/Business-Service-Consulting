@@ -234,12 +234,32 @@ export const HERO_CSS = `
     display: flex;
     flex-direction: column;
   }
-  /* Mesmo esquema de cores da secção "Fale connosco" (painel .bsc-fire) */
+  /* Esquema azul-marinho #01203F (mesma estrutura do painel "Fale connosco") */
   .bsc-panel.bsc-fire.bsc-hero-panel {
+    --hero-navy: #01203F;
+    --hero-accent: #ff4a1c;
+    --panel: #01203F;
+    --panel-2: #0a3566;
+    --bg: #000f20;
     border-radius: 0;
     border: 0;
     box-shadow: none;
+    background:
+      radial-gradient(70% 60% at 100% 0%, rgba(38, 110, 200, 0.55) 0%, rgba(38, 110, 200, 0) 70%),
+      radial-gradient(85% 90% at 78% 40%, rgba(10, 60, 130, 0.9) 0%, rgba(10, 60, 130, 0) 65%),
+      radial-gradient(70% 80% at 0% 100%, rgba(255, 74, 28, 0.18) 0%, rgba(255, 74, 28, 0) 55%),
+      linear-gradient(118deg, #000c1a 0%, #01162d 30%, var(--hero-navy) 62%, #0a3566 100%);
   }
+  .bsc-panel.bsc-fire.bsc-hero-panel::before {
+    background:
+      radial-gradient(circle at 72% 46%, transparent 0 34%, rgba(0, 0, 0, 0.25) 36%, transparent 44%),
+      radial-gradient(circle at 72% 46%, transparent 0 52%, rgba(120, 180, 255, 0.12) 53%, transparent 58%),
+      radial-gradient(circle at 72% 46%, transparent 0 64%, rgba(0, 0, 0, 0.28) 66%, transparent 74%);
+  }
+  .bsc-fire.bsc-hero-panel .bsc-hero-title .t-orange { color: var(--hero-accent); }
+  .bsc-fire.bsc-hero-panel .t-eyebrow.is-accent { color: #ffb59f; }
+  .bsc-fire.bsc-hero-panel .bsc-link .plus { color: var(--hero-accent); }
+  .bsc-fire.bsc-hero-panel .bsc-btn--outline:hover { color: var(--hero-navy); }
 
   /* Imagens */
   .bsc-hero-media { position: absolute; inset: 0; z-index: -1; }
@@ -287,15 +307,15 @@ export const HERO_CSS = `
   .bsc-fire .bsc-hero-dot { background: rgba(255,255,255,0.25); }
   .bsc-fire .bsc-hero-dot.is-active { background: rgba(255,255,255,0.25); }
   .bsc-fire .bsc-hero-step svg { color: #fff; }
-  .bsc-fire .bsc-hero-bar { background: rgba(20, 0, 0, 0.32); }
-  /* Overlay leve: deixa ver o degradê vinho → vermelho → laranja do painel */
+  .bsc-fire .bsc-hero-bar { background: rgba(0, 10, 24, 0.45); }
+  /* Overlay azul-marinho #01203F sobre a imagem */
   .bsc-fire .bsc-hero-shade {
     background:
-      linear-gradient(to right, rgba(28, 0, 0, 0.55) 0%, rgba(28, 0, 0, 0.22) 40%, rgba(28, 0, 0, 0) 70%),
-      linear-gradient(to top, rgba(28, 0, 0, 0.35) 0%, rgba(28, 0, 0, 0) 40%);
+      linear-gradient(to right, rgba(1, 32, 63, 0.85) 0%, rgba(1, 32, 63, 0.45) 40%, rgba(1, 32, 63, 0.1) 75%),
+      linear-gradient(to top, rgba(1, 32, 63, 0.6) 0%, rgba(1, 32, 63, 0) 40%);
   }
   @media (max-width: 899px) {
-    .bsc-fire .bsc-hero-shade { background: linear-gradient(to top, rgba(28,0,0,0.7) 20%, rgba(28,0,0,0.35) 60%, rgba(28,0,0,0.1) 100%); }
+    .bsc-fire .bsc-hero-shade { background: linear-gradient(to top, rgba(1,32,63,0.92) 20%, rgba(1,32,63,0.6) 60%, rgba(1,32,63,0.3) 100%); }
   }
 
   /* Número gigante */
