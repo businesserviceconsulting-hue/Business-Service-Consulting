@@ -219,7 +219,6 @@ export function Hero({
 
 export const HERO_CSS = `
   .bsc-hero {
-    --hero-orange: #ff4a1c;
     /* Margem do texto = margem do contentor do resto da página */
     --hero-inset: max(var(--gutter), calc((100% - var(--container)) / 2));
     --hero-text-x: var(--hero-inset);
@@ -235,13 +234,12 @@ export const HERO_CSS = `
     display: flex;
     flex-direction: column;
   }
+  /* Mesmo esquema de cores da secção "Fale connosco" (painel .bsc-fire) */
   .bsc-panel.bsc-fire.bsc-hero-panel {
     border-radius: 0;
     border: 0;
     box-shadow: none;
-    background: var(--hero-orange);
   }
-  .bsc-panel.bsc-fire.bsc-hero-panel::before { opacity: 0.45; }
 
   /* Imagens */
   .bsc-hero-media { position: absolute; inset: 0; z-index: -1; }
@@ -289,22 +287,16 @@ export const HERO_CSS = `
   .bsc-fire .bsc-hero-dot { background: rgba(255,255,255,0.25); }
   .bsc-fire .bsc-hero-dot.is-active { background: rgba(255,255,255,0.25); }
   .bsc-fire .bsc-hero-step svg { color: #fff; }
-  .bsc-fire .bsc-hero-bar { background: rgba(70, 8, 0, 0.22); }
-  /* Overlay laranja #ff4a1c sobre a imagem */
+  .bsc-fire .bsc-hero-bar { background: rgba(20, 0, 0, 0.32); }
+  /* Overlay leve: deixa ver o degradê vinho → vermelho → laranja do painel */
   .bsc-fire .bsc-hero-shade {
     background:
-      linear-gradient(to right, var(--hero-orange) 0%, rgba(255, 74, 28, 0.82) 34%, rgba(255, 74, 28, 0.35) 62%, rgba(255, 74, 28, 0.12) 100%),
-      linear-gradient(to top, rgba(255, 74, 28, 0.7) 0%, rgba(255, 74, 28, 0) 40%);
+      linear-gradient(to right, rgba(28, 0, 0, 0.55) 0%, rgba(28, 0, 0, 0.22) 40%, rgba(28, 0, 0, 0) 70%),
+      linear-gradient(to top, rgba(28, 0, 0, 0.35) 0%, rgba(28, 0, 0, 0) 40%);
   }
   @media (max-width: 899px) {
-    .bsc-fire .bsc-hero-shade { background: linear-gradient(to top, var(--hero-orange) 22%, rgba(255, 74, 28, 0.78) 58%, rgba(255, 74, 28, 0.4) 100%); }
+    .bsc-fire .bsc-hero-shade { background: linear-gradient(to top, rgba(28,0,0,0.7) 20%, rgba(28,0,0,0.35) 60%, rgba(28,0,0,0.1) 100%); }
   }
-  /* Legibilidade sobre o laranja: texto branco pleno e acento em azul-marinho */
-  .bsc-panel.bsc-fire.bsc-hero-panel { --muted: rgba(255, 255, 255, 0.95); --subtle: rgba(255, 255, 255, 0.85); --watermark: rgba(255, 255, 255, 0.12); }
-  .bsc-fire.bsc-hero-panel .bsc-hero-title .t-orange { color: var(--navy); }
-  .bsc-fire.bsc-hero-panel .t-eyebrow.is-accent { color: #fff; }
-  .bsc-fire.bsc-hero-panel .bsc-link .plus { color: var(--navy); }
-  .bsc-hero-panel .bsc-hero-desc, .bsc-hero-panel .bsc-hero-meta { text-shadow: 0 1px 12px rgba(110, 20, 0, 0.25); }
 
   /* Número gigante */
   .bsc-hero-mark-wrap {
